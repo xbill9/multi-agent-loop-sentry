@@ -1,0 +1,95 @@
+"""Sentry Agent Tracing for the ADK services.
+
+Two pieces:
+
+* init(): sentry_sdk.init from SENTRY_DSN. Sentry's google-genai integration then
+  records every Gemini call ADK makes as a gen_ai.chat span with model and tokens,
+  and its httpx and FastAPI integrations carry the trace across the A2A hops.
+* SentryPlugin: an ADK plugin that adds the spans Sentry's Agents views read and
+  that no integration records for ADK: gen_ai.invoke_agent per agent run and
+  gen_ai.execute_tool per tool call, tagged with the session as the conversation.
+
+Without SENTRY_DSN, init() does nothing and the plugin records nothing.
+"""
+
+import json
+import os
+
+import sentry_sdk
+from google.adk.plugins.base_plugin import BasePlugin
+
+MAX_ATTR = 4000  # characters kept of a tool argument or result
+
+
+def init(service: str) -> bool:
+    dsn = os.environ.get("SENTRY_DSN")
+    if not dsn:
+        return False
+    sentry_sdk.init(
+        dsn=dsn,
+        environment=os.environ.get("SENTRY_ENVIRONMENT", "local"),
+        server_name=service,
+        traces_sample_rate=1.0,
+    )
+    sentry_sdk.set_tag("service", service)
+    return True
+
+
+def _json(value) -> str:
+    return json.dumps(value, default=str)[:MAX_ATTR]
+
+
+class SentryPlugin(BasePlugin):
+    def __init__(self, name: str = "sentry"):
+        super().__init__(name=name)
+        self._spans = {}
+
+    def _start(self, key, name, attributes):
+        if sentry_sdk.is_initialized():
+            self._spans[key] = sentry_sdk.start_span(name=name, attributes=attributes)
+
+    def _end(self, key, error=None):
+        span = self._spans.pop(key, None)
+        if span is None:
+            return
+        if error is not None:
+            span.status = "error"
+            span.set_attribute("error.type", type(error).__name__)
+        span.end()
+
+    async def before_agent_callback(self, *, agent, callback_context):
+        sentry_sdk.ai.set_conversation_id(callback_context.session.id)
+        attributes = {
+            "sentry.op": "gen_ai.invoke_agent",
+            "gen_ai.operation.name": "invoke_agent",
+            "gen_ai.agent.name": agent.name,
+        }
+        model = getattr(agent, "model", None)
+        if isinstance(model, str) and model:
+            attributes["gen_ai.request.model"] = model
+        self._start(("agent", callback_context.invocation_id, agent.name), f"invoke_agent {agent.name}", attributes)
+
+    async def after_agent_callback(self, *, agent, callback_context):
+        self._end(("agent", callback_context.invocation_id, agent.name))
+
+    async def before_tool_callback(self, *, tool, tool_args, tool_context):
+        self._start(
+            ("tool", tool_context.function_call_id),
+            f"execute_tool {tool.name}",
+            {
+                "sentry.op": "gen_ai.execute_tool",
+                "gen_ai.operation.name": "execute_tool",
+                "gen_ai.tool.name": tool.name,
+                "gen_ai.tool.description": tool.description or "",
+                "gen_ai.tool.call.arguments": _json(tool_args),
+            },
+        )
+
+    async def after_tool_callback(self, *, tool, tool_args, tool_context, result):
+        span = self._spans.get(("tool", tool_context.function_call_id))
+        if span is not None:
+            span.set_attribute("gen_ai.tool.call.result", _json(result))
+        self._end(("tool", tool_context.function_call_id))
+
+    async def on_tool_error_callback(self, *, tool, tool_args, tool_context, error):
+        self._end(("tool", tool_context.function_call_id), error)
