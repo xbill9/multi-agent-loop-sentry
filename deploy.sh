@@ -33,6 +33,8 @@ fi
 # Service names carry a prefix so this deploy sits beside the original
 # multi-agent-loop services in the same project instead of replacing them.
 PREFIX="${PREFIX-sentry-}"
+# --no-cpu-throttling: Sentry sends spans from a background thread. With CPU
+# throttled between requests, a service's last spans wait for its next request.
 # Sentry DSN: SENTRY_DSN, or ~/sentry.dsn. A DSN is a public client key.
 if [[ "${SENTRY_DSN}" == "" && -f ~/sentry.dsn ]]; then SENTRY_DSN=$(cat ~/sentry.dsn); fi
 if [[ "${SENTRY_DSN}" == "" ]]; then echo "WARNING: no SENTRY_DSN; deploying without tracing."; fi
@@ -43,6 +45,7 @@ gcloud run deploy ${PREFIX}researcher \
   --source agents/researcher \
   --project $GOOGLE_CLOUD_PROJECT \
   --region $REGION \
+  --no-cpu-throttling \
   --no-allow-unauthenticated \
   --set-env-vars GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT}" \
   --set-env-vars SENTRY_DSN="${SENTRY_DSN}",SENTRY_ENVIRONMENT=cloudrun \
@@ -53,6 +56,7 @@ gcloud run deploy ${PREFIX}content-builder \
   --source agents/content_builder \
   --project $GOOGLE_CLOUD_PROJECT \
   --region $REGION \
+  --no-cpu-throttling \
   --no-allow-unauthenticated \
   --set-env-vars GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT}" \
   --set-env-vars SENTRY_DSN="${SENTRY_DSN}",SENTRY_ENVIRONMENT=cloudrun \
@@ -63,6 +67,7 @@ gcloud run deploy ${PREFIX}judge \
   --source agents/judge \
   --project $GOOGLE_CLOUD_PROJECT \
   --region $REGION \
+  --no-cpu-throttling \
   --no-allow-unauthenticated \
   --set-env-vars GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT}" \
   --set-env-vars SENTRY_DSN="${SENTRY_DSN}",SENTRY_ENVIRONMENT=cloudrun \
@@ -73,6 +78,7 @@ gcloud run deploy ${PREFIX}orchestrator \
   --source agents/orchestrator \
   --project $GOOGLE_CLOUD_PROJECT \
   --region $REGION \
+  --no-cpu-throttling \
   --no-allow-unauthenticated \
   --set-env-vars RESEARCHER_AGENT_CARD_URL=$RESEARCHER_URL/a2a/agent/.well-known/agent-card.json \
   --set-env-vars JUDGE_AGENT_CARD_URL=$JUDGE_URL/a2a/agent/.well-known/agent-card.json \
@@ -86,6 +92,7 @@ gcloud run deploy ${PREFIX}course-creator \
   --source app \
   --project $GOOGLE_CLOUD_PROJECT \
   --region $REGION \
+  --no-cpu-throttling \
   --allow-unauthenticated \
   --set-env-vars AGENT_SERVER_URL=$ORCHESTRATOR_URL \
   --set-env-vars GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT}" \
