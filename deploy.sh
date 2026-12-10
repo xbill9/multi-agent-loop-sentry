@@ -47,7 +47,7 @@ gcloud run deploy ${PREFIX}researcher \
   --set-env-vars GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT}" \
   --set-env-vars SENTRY_DSN="${SENTRY_DSN}",SENTRY_ENVIRONMENT=cloudrun \
   --set-env-vars GOOGLE_GENAI_USE_VERTEXAI="true"
-RESEARCHER_URL=$(gcloud run services describe ${PREFIX}researcher --region $REGION --format='value(status.url)')
+RESEARCHER_URL=$(gcloud run services describe ${PREFIX}researcher --project $GOOGLE_CLOUD_PROJECT --region $REGION --format='value(status.url)')
 
 gcloud run deploy ${PREFIX}content-builder \
   --source agents/content_builder \
@@ -57,7 +57,7 @@ gcloud run deploy ${PREFIX}content-builder \
   --set-env-vars GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT}" \
   --set-env-vars SENTRY_DSN="${SENTRY_DSN}",SENTRY_ENVIRONMENT=cloudrun \
   --set-env-vars GOOGLE_GENAI_USE_VERTEXAI="true"
-CONTENT_BUILDER_URL=$(gcloud run services describe ${PREFIX}content-builder --region $REGION --format='value(status.url)')
+CONTENT_BUILDER_URL=$(gcloud run services describe ${PREFIX}content-builder --project $GOOGLE_CLOUD_PROJECT --region $REGION --format='value(status.url)')
 
 gcloud run deploy ${PREFIX}judge \
   --source agents/judge \
@@ -67,7 +67,7 @@ gcloud run deploy ${PREFIX}judge \
   --set-env-vars GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT}" \
   --set-env-vars SENTRY_DSN="${SENTRY_DSN}",SENTRY_ENVIRONMENT=cloudrun \
   --set-env-vars GOOGLE_GENAI_USE_VERTEXAI="true"
-JUDGE_URL=$(gcloud run services describe ${PREFIX}judge --region $REGION --format='value(status.url)')
+JUDGE_URL=$(gcloud run services describe ${PREFIX}judge --project $GOOGLE_CLOUD_PROJECT --region $REGION --format='value(status.url)')
 
 gcloud run deploy ${PREFIX}orchestrator \
   --source agents/orchestrator \
@@ -80,7 +80,7 @@ gcloud run deploy ${PREFIX}orchestrator \
   --set-env-vars GOOGLE_CLOUD_PROJECT="${GOOGLE_CLOUD_PROJECT}" \
   --set-env-vars SENTRY_DSN="${SENTRY_DSN}",SENTRY_ENVIRONMENT=cloudrun \
   --set-env-vars GOOGLE_GENAI_USE_VERTEXAI="true"
-ORCHESTRATOR_URL=$(gcloud run services describe ${PREFIX}orchestrator --region $REGION --format='value(status.url)')
+ORCHESTRATOR_URL=$(gcloud run services describe ${PREFIX}orchestrator --project $GOOGLE_CLOUD_PROJECT --region $REGION --format='value(status.url)')
 
 gcloud run deploy ${PREFIX}course-creator \
   --source app \

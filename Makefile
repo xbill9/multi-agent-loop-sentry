@@ -41,7 +41,7 @@ deploy:
 	./deploy.sh
 
 url:
-	@gcloud run services describe sentry-course-creator --region $${REGION:-us-central1} --format='value(status.url)'
+	@gcloud run services describe sentry-course-creator --project $${GOOGLE_CLOUD_PROJECT:-$$(gcloud config get-value project -q)} --region $${REGION:-us-central1} --format='value(status.url)'
 
 clean:
 	rm -rf .run .ruff_cache

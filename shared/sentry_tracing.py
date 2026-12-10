@@ -16,7 +16,11 @@ import json
 import os
 
 import sentry_sdk
-from google.adk.plugins.base_plugin import BasePlugin
+
+try:  # The web app imports init() only and does not install ADK.
+    from google.adk.plugins.base_plugin import BasePlugin
+except ImportError:
+    BasePlugin = object
 
 MAX_ATTR = 4000  # characters kept of a tool argument or result
 
