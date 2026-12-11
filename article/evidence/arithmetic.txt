@@ -1,0 +1,13 @@
+# Arithmetic over sentry-chat-spans.txt and sentry-traces.txt, computed in python3.
+# env: sentry-sdk 3.1.0; google-adk 2.16.1 (local runs), google-adk 2.15.0 (Cloud Run images, from each agent uv.lock)
+round2 bee 0.011293 43.8
+round2 esp 0.009619 30.6
+local overhead before 12907 12795 12491 after 262 26 34
+# ms -> s for the article (root /api/chat_stream spans, sentry-traces.txt)
+918f7bba 42331 ms = 42.3 s
+ac286927 36826 ms = 36.8 s
+7023aea6 86494 ms = 86.5 s
+e1151f9a 124411 ms = 124.4 s
+d917e84c 48716 ms = 48.7 s
+cost range, rounded: 0.015 to 0.031
+local hop overhead after change, max: 262 ms = 0.3 s
