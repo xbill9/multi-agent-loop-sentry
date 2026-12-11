@@ -19,4 +19,5 @@ Findings, all computed in `analysis.txt`:
 - Second judge round: five runs of nine, 30.7 to 40.5% of the run's cost.
 - Local ID-token wait: 12,680 to 12,817 ms per hop with the token fetch, 35 to 275 ms without.
 - Conversations: four ids for one request with session ids; one id, equal to the trace id, in the other eight runs.
-- Tool calls: no execute_tool span in `local-before`; one google_search span per researcher call in the other eight runs.
+- Tool calls: no execute_tool span in `local-before`; 11 google_search spans for 12 researcher calls in the other eight runs (the plugin records a search only when the response lists queries).
+- Release: agents report adk-2.16.1_genai-3.9.0 everywhere; the Cloud Run web app image reports adk-none_genai-3.9.0; the local web app runs on the workstation python3, which has ADK, and reports adk-2.16.1_genai-3.9.0.

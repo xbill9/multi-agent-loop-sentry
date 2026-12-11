@@ -1,0 +1,142 @@
+{
+ "env": "sentry-sdk 3.1.0; google-adk 2.16.1; google-genai 3.9.0 (from the spans' release field)",
+ "tests": [
+  {
+   "claim": "second judge round in five runs of nine",
+   "k": 5,
+   "n": 9,
+   "test": "Wilson 95% score interval",
+   "rate_pct": 55.56,
+   "ci_pct": [
+    26.67,
+    81.12
+   ],
+   "cloudrun_only": {
+    "k": 3,
+    "n": 6,
+    "rate_pct": 50.0,
+    "ci_pct": [
+     18.76,
+     81.24
+    ]
+   },
+   "conclusion": "HOLDS as a count; the interval is wide, so the article states the count and no rate",
+   "source": "evidence/sentry-spans.psv, gen_ai.chat spans with server judge per trace"
+  },
+  {
+   "claim": "local hops wait 12,680 to 12,817 ms with the token fetch, 35 to 275 ms without",
+   "before_ms": [
+    12817.3,
+    12679.7,
+    12803.0
+   ],
+   "after_ms": [
+    274.6,
+    37.3,
+    40.2,
+    229.7,
+    35.0,
+    38.1
+   ],
+   "test": "exact Mann-Whitney U, two-sided, unpaired hops",
+   "U": 18.0,
+   "p": 0.0238,
+   "min_possible_p": 0.0238,
+   "conclusion": "HOLDS: the samples do not overlap and p is the smallest these sample sizes allow; the mechanism is timed on its own (evidence/idtoken-timing.txt, 12.09 s)",
+   "caveat": "one run with the token fetch (3 hops) and two without (6 hops)",
+   "source": "evidence/sentry-spans.psv, invoke_agent spans of orchestrator and agent"
+  },
+  {
+   "claim": "32.4 to 40.6 s with one judge round, 48.7 to 75.2 s with two",
+   "one_round_s": [
+    32.4,
+    35.2,
+    40.6
+   ],
+   "two_rounds_s": [
+    48.7,
+    74.3,
+    75.2
+   ],
+   "test": "exact Mann-Whitney U, two-sided",
+   "U": 0.0,
+   "p": 0.1,
+   "conclusion": "HOLDS as stated ranges; p = 0.1 is the smallest 3 against 3 allows, so the article reports the two ranges and makes no significance claim",
+   "source": "evidence/sentry-spans.psv, POST /api/chat_stream span per Cloud Run trace"
+  }
+ ],
+ "claims": [
+  {
+   "id": "second-round-count",
+   "statement": "a second judge round in five runs of nine",
+   "paper_value": {
+    "k": 5,
+    "n": 9
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "k": 5,
+    "n": 9
+   },
+   "verdict": "VERIFIED",
+   "reason": "Wilson 95% CI 26.67% to 81.12%",
+   "conclusion": "HOLDS"
+  },
+  {
+   "id": "hop-wait-test",
+   "statement": "local hop wait with vs without the token fetch",
+   "paper_value": {
+    "before_ms": [
+     12680,
+     12817
+    ],
+    "after_ms": [
+     35,
+     275
+    ]
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "before_ms": [
+     12680,
+     12817
+    ],
+    "after_ms": [
+     35,
+     275
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "exact Mann-Whitney p = 0.0238",
+   "conclusion": "HOLDS"
+  },
+  {
+   "id": "round-timing",
+   "statement": "one round 32.4 to 40.6 s, two rounds 48.7 to 75.2 s",
+   "paper_value": {
+    "one": [
+     32.4,
+     40.6
+    ],
+    "two": [
+     48.7,
+     75.2
+    ]
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "one": [
+     32.4,
+     40.6
+    ],
+    "two": [
+     48.7,
+     75.2
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "exact Mann-Whitney p = 0.1 (n = 3 and 3)",
+   "conclusion": "HOLDS"
+  }
+ ]
+}

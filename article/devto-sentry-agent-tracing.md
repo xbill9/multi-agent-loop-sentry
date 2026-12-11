@@ -85,7 +85,7 @@ def init(service: str) -> bool:
     return True
 ```
 
-Every agent service, local and on Cloud Run, reports `adk-2.16.1_genai-3.9.0`; the web app, which has no ADK, reports `adk-none_genai-3.9.0`. With `init()` alone, Sentry Python SDK 3.1.0 turns on three integrations:
+Every agent service, local and on Cloud Run, reports `adk-2.16.1_genai-3.9.0`; the web app's Cloud Run image, which has no ADK, reports `adk-none_genai-3.9.0`. With `init()` alone, Sentry Python SDK 3.1.0 turns on three integrations:
 
 - **google-genai** records every Gemini call as a `gen_ai.chat` span with the model, input and output tokens, and Sentry's cost estimate.
 - **httpx** puts the `sentry-trace` and `baggage` headers on every outgoing request, including the A2A calls between agents.
@@ -206,7 +206,7 @@ return httpx.AsyncClient(
 
 On Cloud Run the token comes from the metadata server, whose calls took 1.42 to 21.64 ms in the espresso trace, and the orchestrator's spans run 64 to 370 ms longer than the agents' own.
 
-**2. The judge's second round is the costliest choice the agent makes.** When the judge returns `fail`, the loop runs the researcher and the judge again, and the content builder then reads the longer research. Five of the nine runs needed a second round:
+**2. A second judge round takes 30.7 to 40.5% of a run's cost.** When the judge returns `fail`, the loop runs the researcher and the judge again, and the content builder then reads the longer research. Five of the nine runs needed a second round, a 95% Wilson interval of 26.67 to 81.12% for how often it happens:
 
 - The second round cost $0.008144 to $0.013859, 30.7 to 40.5% of its run
 - The content builder read 1,285 to 1,717 input tokens after one round, and 2,822 to 3,604 after two
@@ -286,7 +286,7 @@ async def after_model_callback(self, *, callback_context, llm_response):
     return None
 ```
 
-Every run with the change has one search span per researcher call. On the knife-sharpening run the span's arguments start with "knife sharpening basics course outline" and "whetstone sharpening techniques step by step", and the result holds the source sites. The span has no duration of its own, because the search time is inside the model call's span.
+The eight runs with the change have 11 search spans for 12 researcher calls: the plugin records a search only when the response lists its queries, and one second-round call in the composting run listed none. On the knife-sharpening run the span's arguments start with "knife sharpening basics course outline" and "whetstone sharpening techniques step by step", and the result holds the source sites. The span has no duration of its own, because the search time is inside the model call's span.
 
 #### Wasted Tokens: The Second Judge Round
 
@@ -330,7 +330,7 @@ The goal of this article was to trace a four-agent ADK system on Cloud Run with 
 - ⚠️ A second judge round costs 30.7 to 40.5% of a run and happened in five runs of nine
 - ❌ Sentry has no ADK integration; agent and tool spans need the plugin
 
-The runs used one Google Cloud project in `us-central1`, five Cloud Run services and one workstation, with `gemini-3-flash-preview` on Vertex AI, google-adk 2.16.1, google-genai 3.9.0 and sentry-sdk 3.1.0, as each span's `release` and SDK version record. The Cloud Run images run CPython 3.12.16 and the workstation CPython 3.14.7. Each topic ran once: six runs on Cloud Run and three locally, so the figures are single runs, not averages. Costs are Sentry's estimates from its model price table.
+The runs used one Google Cloud project in `us-central1`, five Cloud Run services and one workstation, with `gemini-3-flash-preview` on Vertex AI, google-adk 2.16.1, google-genai 3.9.0 and sentry-sdk 3.1.0, as each span's `release` and SDK version record. The Cloud Run images run CPython 3.12.16 and the workstation CPython 3.14.7. Each topic ran once: six runs on Cloud Run and three locally, so the figures are single runs, not averages; `article/evidence/stat_audit.json` holds the interval and the exact tests behind each comparison. Costs are Sentry's estimates from its model price table.
 
 The strategy for tracing a multi-agent ADK system on Cloud Run with Sentry was validated with an incremental step by step approach.
 

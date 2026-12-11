@@ -1,0 +1,525 @@
+{
+ "env": "sentry-sdk 3.1.0; google-adk 2.16.1; google-genai 3.9.0 (from the spans' release field)",
+ "records": [
+  {
+   "id": "span-count",
+   "statement": "All 463 spans of the nine traces",
+   "paper_value": {
+    "spans": 463,
+    "traces": 9
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "spans": 463,
+    "traces": 9
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "table-b5dbee78",
+   "statement": "Cloud Run table row: Curling",
+   "paper_value": {
+    "rounds": 1,
+    "calls": 3,
+    "tokens_in": 2607,
+    "tokens_out": 4410,
+    "cost_usd": 0.014534,
+    "total_s": 32.4
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "rounds": 1,
+    "calls": 3,
+    "tokens_in": 2607,
+    "tokens_out": 4410,
+    "cost_usd": 0.014534,
+    "total_s": 32.4
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "table-b35e3a3c",
+   "statement": "Cloud Run table row: Intro to birdwatching",
+   "paper_value": {
+    "rounds": 1,
+    "calls": 3,
+    "tokens_in": 2880,
+    "tokens_out": 4315,
+    "cost_usd": 0.014385,
+    "total_s": 35.2
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "rounds": 1,
+    "calls": 3,
+    "tokens_in": 2880,
+    "tokens_out": 4315,
+    "cost_usd": 0.014385,
+    "total_s": 35.2
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "table-51126d56",
+   "statement": "Cloud Run table row: Knife sharpening basics",
+   "paper_value": {
+    "rounds": 1,
+    "calls": 3,
+    "tokens_in": 3468,
+    "tokens_out": 4423,
+    "cost_usd": 0.015003,
+    "total_s": 40.6
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "rounds": 1,
+    "calls": 3,
+    "tokens_in": 3468,
+    "tokens_out": 4423,
+    "cost_usd": 0.015003,
+    "total_s": 40.6
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "table-51d66008",
+   "statement": "Cloud Run table row: Sourdough bread baking",
+   "paper_value": {
+    "rounds": 2,
+    "calls": 5,
+    "tokens_in": 8285,
+    "tokens_out": 6725,
+    "cost_usd": 0.024317,
+    "total_s": 48.7
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "rounds": 2,
+    "calls": 5,
+    "tokens_in": 8285,
+    "tokens_out": 6725,
+    "cost_usd": 0.024317,
+    "total_s": 48.7
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "table-b4354600",
+   "statement": "Cloud Run table row: Home espresso for beginners",
+   "paper_value": {
+    "rounds": 2,
+    "calls": 5,
+    "tokens_in": 10213,
+    "tokens_out": 9051,
+    "cost_usd": 0.032259,
+    "total_s": 74.3
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "rounds": 2,
+    "calls": 5,
+    "tokens_in": 10213,
+    "tokens_out": 9051,
+    "cost_usd": 0.032259,
+    "total_s": 74.3
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "table-31220aa7",
+   "statement": "Cloud Run table row: Beekeeping for beginners",
+   "paper_value": {
+    "rounds": 2,
+    "calls": 5,
+    "tokens_in": 8841,
+    "tokens_out": 9930,
+    "cost_usd": 0.034211,
+    "total_s": 75.2
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "rounds": 2,
+    "calls": 5,
+    "tokens_in": 8841,
+    "tokens_out": 9930,
+    "cost_usd": 0.034211,
+    "total_s": 75.2
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "cloud-totals",
+   "statement": "Cloud Run: 24 LLM calls, 75,148 tokens, $0.134709",
+   "paper_value": {
+    "calls": 24,
+    "tokens_in": 36294,
+    "tokens_out": 38854,
+    "tokens": 75148,
+    "cost_usd": 0.134709
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "calls": 24,
+    "tokens_in": 36294,
+    "tokens_out": 38854,
+    "tokens": 75148,
+    "cost_usd": 0.134709
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "cost-range",
+   "statement": "A course costs $0.014385 to $0.034211",
+   "paper_value": [
+    0.014385,
+    0.034211
+   ],
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    0.014385,
+    0.034211
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "time-1-round",
+   "statement": "1 judge round(s) on Cloud Run: 32.4 to 40.6 s",
+   "paper_value": [
+    32.4,
+    40.6
+   ],
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    32.4,
+    40.6
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "time-2-round",
+   "statement": "2 judge round(s) on Cloud Run: 48.7 to 75.2 s",
+   "paper_value": [
+    48.7,
+    75.2
+   ],
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    48.7,
+    75.2
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "model-share",
+   "statement": "Gemini calls are 99.0 to 99.2% of a one-round request",
+   "paper_value": [
+    99.0,
+    99.2
+   ],
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    99.0,
+    99.2
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "researcher-first",
+   "statement": "Researcher's first call: 102 to 110 in, 1,290 to 2,132 out",
+   "paper_value": {
+    "in": [
+     102,
+     110
+    ],
+    "out": [
+     1290,
+     2132
+    ]
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "in": [
+     102,
+     110
+    ],
+    "out": [
+     1290,
+     2132
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "judge-cb-input",
+   "statement": "Judge and content builder input is 1,220 tokens or more",
+   "paper_value": 1220,
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": 1220,
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "hop-before",
+   "statement": "Local hop wait with the token fetch: 12,680 to 12,817 ms",
+   "paper_value": [
+    12680,
+    12817
+   ],
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    12680,
+    12817
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "hop-after",
+   "statement": "Local hop without the token fetch: 35 to 275 ms",
+   "paper_value": [
+    35,
+    275
+   ],
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    35,
+    275
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "hop-cloud",
+   "statement": "Cloud Run orchestrator spans 64 to 370 ms longer than the agents' own",
+   "paper_value": [
+    64,
+    370
+   ],
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    64,
+    370
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "list-apps",
+   "statement": "/list-apps: 12,886.92 ms client and 0.81 ms server with the token fetch, 3.14 ms without",
+   "paper_value": {
+    "before_client": 12886.92,
+    "before_server": 0.81,
+    "after_client": 3.14
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "before_client": 12886.92,
+    "before_server": 0.81,
+    "after_client": 3.14
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "agent-cards",
+   "statement": "Agent card fetches: 12,591 to 12,785 ms with the token fetch, 3 to 4 ms without",
+   "paper_value": {
+    "before": [
+     12591,
+     12785
+    ],
+    "after": [
+     3,
+     4
+    ]
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "before": [
+     12591,
+     12785
+    ],
+    "after": [
+     3,
+     4
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "screenshot-caption",
+   "statement": "Caption: 12.89 s vs 0.81 ms, agent card 12.59 s vs 1.12 ms",
+   "paper_value": {
+    "list_apps_s": 12.89,
+    "card_s": 12.59,
+    "card_server_ms": 1.12
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "list_apps_s": 12.89,
+    "card_s": 12.59,
+    "card_server_ms": 1.12
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "metadata",
+   "statement": "Metadata server calls took 1.42 to 21.64 ms",
+   "paper_value": [
+    1.42,
+    21.64
+   ],
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    1.42,
+    21.64
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "second-round",
+   "statement": "Second round: five runs of nine, $0.008144 to $0.013859, 30.7 to 40.5%",
+   "paper_value": {
+    "runs": 5,
+    "of": 9,
+    "cost": [
+     0.008144,
+     0.013859
+    ],
+    "share_pct": [
+     30.7,
+     40.5
+    ]
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "runs": 5,
+    "of": 9,
+    "cost": [
+     0.008144,
+     0.013859
+    ],
+    "share_pct": [
+     30.7,
+     40.5
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "cb-input",
+   "statement": "Content builder input: 1,285 to 1,717 after one round, 2,822 to 3,604 after two",
+   "paper_value": {
+    "one": [
+     1285,
+     1717
+    ],
+    "two": [
+     2822,
+     3604
+    ]
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "one": [
+     1285,
+     1717
+    ],
+    "two": [
+     2822,
+     3604
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "conversations",
+   "statement": "Four conversation ids for one request before; one id equal to the trace id in the other eight runs",
+   "paper_value": {
+    "before": 4,
+    "runs_with_trace_id": 8
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "before": 4,
+    "runs_with_trace_id": 8
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "tool-calls",
+   "statement": "9 google_search calls on Cloud Run, none before; 11 search spans for 12 researcher calls in the eight runs after",
+   "paper_value": {
+    "cloud": 9,
+    "before": 0,
+    "search_spans": 11,
+    "researcher_calls": 12
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "cloud": 9,
+    "before": 0,
+    "search_spans": 11,
+    "researcher_calls": 12
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "release",
+   "statement": "Agents report adk-2.16.1_genai-3.9.0 everywhere; the Cloud Run web app image, which has no ADK, adk-none_genai-3.9.0",
+   "paper_value": {
+    "agents": [
+     "adk-2.16.1_genai-3.9.0"
+    ],
+    "cloud_web_app": [
+     "adk-none_genai-3.9.0"
+    ]
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "agents": [
+     "adk-2.16.1_genai-3.9.0"
+    ],
+    "cloud_web_app": [
+     "adk-none_genai-3.9.0"
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "model",
+   "statement": "Every agent runs gemini-3-flash-preview",
+   "paper_value": "gemini-3-flash-preview",
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": [
+    [
+     "gemini-3-flash-preview",
+     "gemini-3-flash-preview"
+    ]
+   ],
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
+  }
+ ]
+}
