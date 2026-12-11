@@ -7,7 +7,11 @@ Two pieces:
   and its httpx and FastAPI integrations carry the trace across the A2A hops.
 * SentryPlugin: an ADK plugin that adds the spans Sentry's Agents views read and
   that no integration records for ADK: gen_ai.invoke_agent per agent run and
-  gen_ai.execute_tool per tool call, tagged with the session as the conversation.
+  gen_ai.execute_tool per tool call. Gemini's built-in google_search runs inside
+  the model call, so it gets an execute_tool span built from the response's
+  grounding metadata (the queries and the sources), with no duration of its own.
+  The conversation id is the trace id: every service of one request shares it,
+  where each service's own ADK session id would split a request four ways.
 
 Without SENTRY_DSN, init() does nothing and the plugin records nothing.
 """
@@ -62,7 +66,8 @@ class SentryPlugin(BasePlugin):
         span.end()
 
     async def before_agent_callback(self, *, agent, callback_context):
-        sentry_sdk.ai.set_conversation_id(callback_context.session.id)
+        traceparent = sentry_sdk.get_traceparent()
+        sentry_sdk.ai.set_conversation_id(traceparent.split("-")[0] if traceparent else callback_context.session.id)
         attributes = {
             "sentry.op": "gen_ai.invoke_agent",
             "gen_ai.operation.name": "invoke_agent",
@@ -97,3 +102,26 @@ class SentryPlugin(BasePlugin):
 
     async def on_tool_error_callback(self, *, tool, tool_args, tool_context, error):
         self._end(("tool", tool_context.function_call_id), error)
+
+    async def after_model_callback(self, *, callback_context, llm_response):
+        grounding = llm_response.grounding_metadata
+        if not sentry_sdk.is_initialized() or llm_response.partial or not grounding or not grounding.web_search_queries:
+            return None
+        sources = [
+            {"title": chunk.web.title, "domain": chunk.web.domain}
+            for chunk in grounding.grounding_chunks or []
+            if chunk.web
+        ]
+        span = sentry_sdk.start_span(
+            name="execute_tool google_search",
+            attributes={
+                "sentry.op": "gen_ai.execute_tool",
+                "gen_ai.operation.name": "execute_tool",
+                "gen_ai.tool.name": "google_search",
+                "gen_ai.tool.description": "Gemini built-in Google Search grounding, run inside the model call",
+                "gen_ai.tool.call.arguments": _json({"queries": grounding.web_search_queries}),
+                "gen_ai.tool.call.result": _json(sources),
+            },
+        )
+        span.end()
+        return None
