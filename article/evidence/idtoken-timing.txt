@@ -1,3 +1,4 @@
-google-auth 2.63.5 2026-12-11T20:15:09Z workstation, off Google Cloud
+# env: google-auth 2.63.5; google-adk 2.16.1; google-genai 3.9.0; sentry-sdk 3.1.0
+2026-12-11T22:37:28Z workstation, off Google Cloud
 DefaultCredentialsError
-fetch_id_token_credentials: 12.03 s
+fetch_id_token_credentials: 12.09 s

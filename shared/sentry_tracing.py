@@ -13,11 +13,15 @@ Two pieces:
   The conversation id is the trace id: every service of one request shares it,
   where each service's own ADK session id would split a request four ways.
 
+Every event and span carries release "adk-<version>_genai-<version>", read from
+the installed packages, so each trace records which versions produced it.
+
 Without SENTRY_DSN, init() does nothing and the plugin records nothing.
 """
 
 import json
 import os
+from importlib import metadata
 
 import sentry_sdk
 
@@ -29,6 +33,18 @@ except ImportError:
 MAX_ATTR = 4000  # characters kept of a tool argument or result
 
 
+def _version(package: str) -> str:
+    try:
+        return metadata.version(package)
+    except metadata.PackageNotFoundError:
+        return "none"
+
+
+def release() -> str:
+    """The installed google-adk and google-genai versions, read at start-up."""
+    return f"adk-{_version('google-adk')}_genai-{_version('google-genai')}"
+
+
 def init(service: str) -> bool:
     dsn = os.environ.get("SENTRY_DSN")
     if not dsn:
@@ -37,6 +53,7 @@ def init(service: str) -> bool:
         dsn=dsn,
         environment=os.environ.get("SENTRY_ENVIRONMENT", "local"),
         server_name=service,
+        release=release(),
         traces_sample_rate=1.0,
     )
     sentry_sdk.set_tag("service", service)

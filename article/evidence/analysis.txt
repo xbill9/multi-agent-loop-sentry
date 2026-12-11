@@ -1,0 +1,170 @@
+# Computed by article/analyze_spans.py from evidence/sentry-spans.psv.
+# env: sentry-sdk 3.1.0; google-adk 2.16.1; google-genai 3.9.0
+releases in the dump: ['adk-2.16.1_genai-3.9.0', 'adk-none_genai-3.9.0']; spans: 463
+
+PER TRACE: trace environment start_utc topic | model_calls judge_rounds tokens_in tokens_out cost_usd root_ms
+1e97b3b5 local 22:32:13 Composting at home (local, browser) | 5 2 10729 8127 0.029746 62104
+76485f84 local-before 22:35:14 Curling (local-before, ask.sh: pre-change plugin, ID token fetched for localhost) | 5 2 8473 8230 0.028927 128342
+34e41978 local 22:37:54 Curling (local, ask.sh) | 3 1 2823 3986 0.013370 32914
+b4354600 cloudrun 22:39:15 Home espresso for beginners (cloudrun, browser, first request to the new revisions) | 5 2 10213 9051 0.032259 74253
+b5dbee78 cloudrun 22:40:37 Curling (cloudrun, ask.sh) | 3 1 2607 4410 0.014534 32353
+51d66008 cloudrun 22:41:09 Sourdough bread baking (cloudrun, ask.sh) | 5 2 8285 6725 0.024317 48707
+31220aa7 cloudrun 22:41:58 Beekeeping for beginners (cloudrun, ask.sh) | 5 2 8841 9930 0.034211 75218
+b35e3a3c cloudrun 22:43:14 Intro to birdwatching (cloudrun, ask.sh) | 3 1 2880 4315 0.014385 35176
+51126d56 cloudrun 22:44:12 Knife sharpening basics (cloudrun, browser) | 3 1 3468 4423 0.015003 40557
+
+CLOUD RUN totals: model_calls 24 tokens_in 36294 tokens_out 38854 cost_usd 0.134709
+CLOUD RUN cost per course: min 0.014385 max 0.034211
+CLOUD RUN warm root seconds, 1 judge round(s): min 32.4 max 40.6 runs 3
+CLOUD RUN warm root seconds, 2 judge round(s): min 48.7 max 75.2 runs 2
+
+MODEL CALLS: trace service input_tokens output_tokens cost_usd chat_ms
+1e97b3b5 researcher 110 2132 0.006451 20447
+1e97b3b5 judge 1802 1439 0.005218 12107
+1e97b3b5 researcher 1770 1837 0.006396 12481
+1e97b3b5 judge 3443 341 0.002744 2559
+1e97b3b5 content_builder 3604 2378 0.008936 13443
+76485f84 researcher 102 1856 0.005619 21026
+76485f84 judge 1325 1106 0.003981 10048
+76485f84 researcher 1298 2372 0.007765 22079
+76485f84 judge 2773 700 0.003487 6621
+76485f84 content_builder 2975 2196 0.008075 16806
+34e41978 researcher 102 1996 0.006039 17926
+34e41978 judge 1326 325 0.001638 4293
+34e41978 content_builder 1395 1665 0.005693 9841
+b4354600 researcher 110 2046 0.006193 18637
+b4354600 judge 1708 1772 0.006170 9345
+b4354600 researcher 1657 2109 0.007155 19274
+b4354600 judge 3272 610 0.003466 5304
+b4354600 content_builder 3466 2514 0.009275 16417
+b5dbee78 researcher 102 1290 0.003921 12016
+b5dbee78 judge 1220 1325 0.004585 10469
+b5dbee78 content_builder 1285 1795 0.006027 9545
+51d66008 researcher 105 1551 0.004705 10574
+51d66008 judge 1381 979 0.003627 8713
+51d66008 researcher 1343 1565 0.005366 10144
+51d66008 judge 2634 487 0.002778 5257
+51d66008 content_builder 2822 2143 0.007840 13587
+31220aa7 researcher 104 1974 0.005974 13967
+31220aa7 judge 1452 1715 0.005871 10985
+31220aa7 researcher 1392 1851 0.006249 17670
+31220aa7 judge 2860 2060 0.007610 16441
+31220aa7 content_builder 3033 2330 0.008507 15685
+b35e3a3c researcher 104 1532 0.004648 14508
+b35e3a3c judge 1356 997 0.003669 6284
+b35e3a3c content_builder 1420 1786 0.006068 14096
+51126d56 researcher 109 2036 0.006163 20386
+51126d56 judge 1642 463 0.002210 5393
+51126d56 content_builder 1717 1924 0.006630 14445
+RESEARCHER FIRST CALL (all nine runs): input 102-110 output 1290-2132
+JUDGE AND CONTENT BUILDER input tokens (all nine runs): min 1220
+MODELS (request, response): [('gemini-3-flash-preview', 'gemini-3-flash-preview')]
+
+MODEL TIME SHARE, cloudrun one-round runs: trace chat_ms_sum root_ms share
+b5dbee78 Curling: 32030 32353 99.0%
+b35e3a3c Intro to birdwatching: 34887 35176 99.2%
+51126d56 Knife sharpening basics: 40224 40557 99.2%
+
+SECOND JUDGE ROUND (calls 3 and 4 of a two-round run): trace topic cost_usd share_of_run content_builder_input
+1e97b3b5 local Composting at home: 0.009141 30.7% 3604
+76485f84 local-before Curling: 0.011252 38.9% 2975
+b4354600 cloudrun Home espresso for beginners: 0.010621 32.9% 3466
+51d66008 cloudrun Sourdough bread baking: 0.008144 33.5% 2822
+31220aa7 cloudrun Beekeeping for beginners: 0.013859 40.5% 3033
+CONTENT BUILDER input tokens after one round: ['34e41978 1395', 'b5dbee78 1285', 'b35e3a3c 1420', '51126d56 1717']
+
+HOPS, first call to each agent: trace agent orchestrator_span_ms agent_own_span_ms difference_ms agent_card_get_ms
+1e97b3b5 local researcher 20770 20496 275 4
+1e97b3b5 local judge 12184 12147 37 3
+1e97b3b5 local content_builder 13524 13484 40 3
+76485f84 local-before researcher 33885 21068 12817 12591
+76485f84 local-before judge 22765 10085 12680 12664
+76485f84 local-before content_builder 29646 16843 12803 12785
+34e41978 local researcher 18197 17967 230 3
+34e41978 local judge 4366 4331 35 3
+34e41978 local content_builder 9917 9879 38 3
+b4354600 cloudrun researcher 19485 19115 370 123
+b4354600 cloudrun judge 9994 9808 186 123
+b4354600 cloudrun content_builder 17178 16938 240 nan
+b5dbee78 cloudrun researcher 12102 12023 79 nan
+b5dbee78 cloudrun judge 10544 10474 69 nan
+b5dbee78 cloudrun content_builder 9630 9550 80 nan
+51d66008 cloudrun researcher 10659 10580 79 nan
+51d66008 cloudrun judge 8783 8719 64 nan
+51d66008 cloudrun content_builder 13665 13592 72 nan
+31220aa7 cloudrun researcher 14067 13974 93 nan
+31220aa7 cloudrun judge 11057 10990 67 nan
+31220aa7 cloudrun content_builder 15768 15692 76 nan
+b35e3a3c cloudrun researcher 14582 14514 68 nan
+b35e3a3c cloudrun judge 6358 6290 68 nan
+b35e3a3c cloudrun content_builder 14177 14101 76 nan
+51126d56 cloudrun researcher 20477 20393 83 nan
+51126d56 cloudrun judge 5468 5398 70 nan
+51126d56 cloudrun content_builder 14521 14451 70 nan
+
+LIST-APPS: trace environment client_ms server_ms
+1e97b3b5 local 6.09 1.73
+76485f84 local-before 12886.92 0.81
+34e41978 local 3.14 0.81
+b4354600 cloudrun 186.63 62.35
+
+CONVERSATION IDS: trace service conversation_id spans
+1e97b3b5 local content_builder 1e97b3b5d26948ab8e8809cf3a0d2290 2
+1e97b3b5 local judge 1e97b3b5d26948ab8e8809cf3a0d2290 4
+1e97b3b5 local orchestrator 1e97b3b5d26948ab8e8809cf3a0d2290 9
+1e97b3b5 local researcher 1e97b3b5d26948ab8e8809cf3a0d2290 5
+1e97b3b5 distinct conversation ids: 1; equals trace id: True
+76485f84 local-before content_builder aeb5c3b8-e1a3-433a-863c-6dcbcb7da4ac 2
+76485f84 local-before judge b2e92163-ca14-44c8-a46d-ee78e7153575 4
+76485f84 local-before orchestrator eb1f0c8b-8d5c-4aae-8594-71991bcf8813 9
+76485f84 local-before researcher 3d9114d1-4e77-4cce-8781-d044ae073855 4
+76485f84 distinct conversation ids: 4; equals trace id: False
+34e41978 local content_builder 34e41978271a4076906f5685b4718cd7 2
+34e41978 local judge 34e41978271a4076906f5685b4718cd7 2
+34e41978 local orchestrator 34e41978271a4076906f5685b4718cd7 6
+34e41978 local researcher 34e41978271a4076906f5685b4718cd7 3
+34e41978 distinct conversation ids: 1; equals trace id: True
+b4354600 cloudrun content_builder b4354600e1e14ef9a35f9c15e730de8d 2
+b4354600 cloudrun judge b4354600e1e14ef9a35f9c15e730de8d 4
+b4354600 cloudrun orchestrator b4354600e1e14ef9a35f9c15e730de8d 9
+b4354600 cloudrun researcher b4354600e1e14ef9a35f9c15e730de8d 6
+b4354600 distinct conversation ids: 1; equals trace id: True
+b5dbee78 cloudrun content_builder b5dbee7838d34f62bb52d7b8fd6b4571 2
+b5dbee78 cloudrun judge b5dbee7838d34f62bb52d7b8fd6b4571 2
+b5dbee78 cloudrun orchestrator b5dbee7838d34f62bb52d7b8fd6b4571 6
+b5dbee78 cloudrun researcher b5dbee7838d34f62bb52d7b8fd6b4571 3
+b5dbee78 distinct conversation ids: 1; equals trace id: True
+51d66008 cloudrun content_builder 51d660083ae745a4a8c6ceef02d67c01 2
+51d66008 cloudrun judge 51d660083ae745a4a8c6ceef02d67c01 4
+51d66008 cloudrun orchestrator 51d660083ae745a4a8c6ceef02d67c01 9
+51d66008 cloudrun researcher 51d660083ae745a4a8c6ceef02d67c01 6
+51d66008 distinct conversation ids: 1; equals trace id: True
+31220aa7 cloudrun content_builder 31220aa7dd3b4c66bfa610d713108d9e 2
+31220aa7 cloudrun judge 31220aa7dd3b4c66bfa610d713108d9e 4
+31220aa7 cloudrun orchestrator 31220aa7dd3b4c66bfa610d713108d9e 9
+31220aa7 cloudrun researcher 31220aa7dd3b4c66bfa610d713108d9e 6
+31220aa7 distinct conversation ids: 1; equals trace id: True
+b35e3a3c cloudrun content_builder b35e3a3c343343d1abd7909dfb6d4ca0 2
+b35e3a3c cloudrun judge b35e3a3c343343d1abd7909dfb6d4ca0 2
+b35e3a3c cloudrun orchestrator b35e3a3c343343d1abd7909dfb6d4ca0 6
+b35e3a3c cloudrun researcher b35e3a3c343343d1abd7909dfb6d4ca0 3
+b35e3a3c distinct conversation ids: 1; equals trace id: True
+51126d56 cloudrun content_builder 51126d564f494d379e4e8d78140ee8d9 2
+51126d56 cloudrun judge 51126d564f494d379e4e8d78140ee8d9 2
+51126d56 cloudrun orchestrator 51126d564f494d379e4e8d78140ee8d9 6
+51126d56 cloudrun researcher 51126d564f494d379e4e8d78140ee8d9 3
+51126d56 distinct conversation ids: 1; equals trace id: True
+
+TOOL SPANS: trace environment tool_span_count first_arguments
+1e97b3b5 local 1 {"queries": ["composting at home for beginners basics methods equipment", "green vs brown composting materials ratio", "backyard composting vs vermicomposting v
+76485f84 local-before 0 -
+34e41978 local 1 {"queries": ["what is curling sport history rules equipment", "history of curling sport", "rules of curling simplified", "curling equipment stones brooms shoes"
+b4354600 cloudrun 2 {"queries": ["essential home espresso equipment for beginners machine grinder accessories", "espresso brewing basics for beginners dialing in ratio temperature 
+b5dbee78 cloudrun 1 {"queries": ["what is curling history rules equipment", "curling game play overview", "international curling tournaments and governing body", "variations of cur
+51d66008 cloudrun 2 {"queries": ["sourdough bread baking science and process", "how to make sourdough starter and maintain it", "sourdough bread baking steps for beginners", "commo
+31220aa7 cloudrun 2 {"queries": ["beekeeping for beginners guide equipment and requirements", "types of beehives for beginners comparison", "legal requirements for beekeeping in US
+b35e3a3c cloudrun 1 {"queries": ["introduction to birdwatching for beginners", "essential birdwatching gear for beginners", "basic bird identification tips for beginners", "best pl
+51126d56 cloudrun 1 {"queries": ["knife sharpening basics course outline", "fundamentals of knife sharpening for beginners", "whetstone sharpening techniques step by step", "differ
+
+METADATA SERVER calls, cloudrun: trace ms
+b4354600 1.51 21.64 2.48 1.89 20.43 1.54 1.47 1.89 20.08 1.57 1.42 1.96 20.14 1.82 1.97
