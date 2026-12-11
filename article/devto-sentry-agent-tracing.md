@@ -38,6 +38,12 @@ The app is live on Cloud Run, with no login:
 
 https://sentry-course-creator-wgcq55zbfq-uc.a.run.app
 
+The demo video is one run on Cloud Run, from typing "Watercolor painting for beginners" to the finished course and its trace in Sentry: the waterfall across the five services, the content builder's model call with its tokens, and the researcher's `google_search` call with its queries. Frames were captured every few seconds, so it plays faster than the run. The client IP in the trace header is hidden.
+
+![Demo: a course built on Cloud Run, then its trace in Sentry's waterfall and Agent Activity views](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/video/course-creator-sentry-demo.gif)
+
+The same recording as MP4: https://github.com/xbill9/multi-agent-loop-sentry/blob/main/docs/video/course-creator-sentry-demo.mp4
+
 Type a topic and press **Start Building**. The progress card steps through Researching, Fact-Checking and Writing:
 
 ![The course creator on Cloud Run while the agents work on "Knife sharpening basics"](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/ui-building.jpg)
