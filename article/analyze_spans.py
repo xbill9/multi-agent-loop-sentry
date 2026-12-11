@@ -58,7 +58,7 @@ def main():
     print(f"releases in the dump: {versions}; spans: {sum(len(s) for s in traces.values())}")
     print()
 
-    print("PER TRACE: trace environment start_utc topic | model_calls judge_rounds tokens_in tokens_out cost_usd root_ms")
+    print("PER TRACE: trace environment start_utc topic | model_calls judge_rounds tokens_in tokens_out cost_usd root_ms root_s")
     summary = {}
     for t, spans in traces.items():
         chats = [r for r in spans if r["span.op"] == "gen_ai.chat"]
@@ -69,7 +69,7 @@ def main():
         cost = sum(num(r, "gen_ai.cost.total_tokens") for r in chats)
         start = datetime.datetime.fromtimestamp(spans[0]["start"], datetime.UTC).strftime("%H:%M:%S")
         summary[t] = dict(env=spans[0]["environment"], chats=chats, rounds=rounds, tin=tin, tout=tout, cost=cost, root=root["dur"])
-        print(f"{t} {spans[0]['environment']} {start} {RUNS[t][0]} ({RUNS[t][1]}) | {len(chats)} {rounds} {tin:.0f} {tout:.0f} {cost:.6f} {root['dur']:.0f}")
+        print(f"{t} {spans[0]['environment']} {start} {RUNS[t][0]} ({RUNS[t][1]}) | {len(chats)} {rounds} {tin:.0f} {tout:.0f} {cost:.6f} {root["dur"]:.0f} {root["dur"] / 1000:.1f}")
     print()
 
     cloud = {t: s for t, s in summary.items() if s["env"] == "cloudrun"}
@@ -147,6 +147,32 @@ def main():
     for t, spans in traces.items():
         tools = [r for r in spans if r["span.op"] == "gen_ai.execute_tool"]
         print(f"{t} {summary[t]['env']} {len(tools)} {tools[0]['gen_ai.tool.call.arguments'][:160] if tools else '-'}")
+    print()
+
+    print("RANGES quoted in the article")
+    hops = collections.defaultdict(list)
+    cards = collections.defaultdict(list)
+    for t, spans in traces.items():
+        env = summary[t]["env"]
+        for agent in AGENTS:
+            orch = next((r for r in spans if r["service"] == "orchestrator" and r["span.description"] == f"invoke_agent {agent}"), None)
+            own = next((r for r in spans if r["service"] == agent and r["span.description"] == f"invoke_agent {agent}"), None)
+            if orch and own:
+                hops[env].append(orch["dur"] - own["dur"])
+        cards[env] += [r["dur"] for r in spans if r["span.op"] == "http.client" and "agent-card.json" in r["span.description"]]
+    for env in hops:
+        print(f"hop overhead ms, {env}: min {min(hops[env]):.0f} max {max(hops[env]):.0f} n {len(hops[env])}")
+        if cards[env]:
+            print(f"agent-card GET ms, {env}: min {min(cards[env]):.0f} max {max(cards[env]):.0f} n {len(cards[env])}")
+    two = [s for s in summary.values() if s["rounds"] == 2]
+    shares = [100 * sum(num(r, "gen_ai.cost.total_tokens") for r in s["chats"][2:4]) / s["cost"] for s in two]
+    seconds = [sum(num(r, "gen_ai.cost.total_tokens") for r in s["chats"][2:4]) for s in two]
+    print(f"second round share of run cost: min {min(shares):.1f}% max {max(shares):.1f}% runs {len(two)}")
+    print(f"second round cost usd: min {min(seconds):.6f} max {max(seconds):.6f}")
+    cb1 = [num(s["chats"][-1], "gen_ai.usage.input_tokens") for s in summary.values() if s["rounds"] == 1]
+    cb2 = [num(s["chats"][-1], "gen_ai.usage.input_tokens") for s in two]
+    print(f"content builder input tokens: one round {min(cb1):.0f}-{max(cb1):.0f}; two rounds {min(cb2):.0f}-{max(cb2):.0f}")
+    print(f"two judge rounds in {len(two)} of {len(summary)} runs")
     print()
 
     print("METADATA SERVER calls, cloudrun: trace ms")

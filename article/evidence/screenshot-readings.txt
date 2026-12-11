@@ -1,0 +1,11 @@
+# Readings from the Sentry UI screenshots in docs/img, taken 2026-12-11 in the logged-in browser.
+# env: sentry-sdk 3.1.0; google-adk 2.16.1; google-genai 3.9.0
+local-before-trace-idtoken-wait.jpg (trace 76485f84, environment local-before, release adk-2.16.1_genai-3.9.0, CPython 3.14.7): GET /list-apps client 12.89 s, server 0.81 ms; researcher agent-card GET client 12.59 s, server 1.12 ms; root 2.14 min, 98 spans.
+cloudrun-beekeeping-trace.jpg (trace 31220aa7, environment cloudrun, web app release adk-none_genai-3.9.0, CPython 3.12.16): root 1.25 min, 41 spans.
+cloudrun-agents-dashboard.jpg (environment cloudrun, last hour): LLM Calls by Model 24 (gemini-3-flash-preview), Tokens Used 75,148, Tool Calls 9 (google_search).
+cloudrun-agents-traces.jpg: six traces, LLM calls 3 or 5, tool calls 1 or 2, costs $0.015, $0.0144, $0.0342, $0.0243, $0.0145, $0.0323.
+local-before-agents-dashboard.jpg (environment local-before): Tokens Used 16,703, LLM Calls 5, Tool Calls "No data to plot".
+local-before-conversations.jpg: four conversations for one Curling request (ids aeb5c3b8, eb1f0c8b, b2e92163, 3d9114d1).
+cloudrun-conversations.jpg: six conversations, one per course, each listing google_search.
+cloudrun-conversation-beekeeping.jpg: LLM Calls 5, Tokens 18K, Cost $0.0342, Traces 1; research_loop sub-agents researcher, judge, escalation_checker, researcher, judge, escalation_checker.
+Runs with the trace id as conversation id: 8 of 9 traces (all but 76485f84), per evidence/analysis.txt CONVERSATION IDS.

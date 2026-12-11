@@ -2,21 +2,21 @@
 # env: sentry-sdk 3.1.0; google-adk 2.16.1; google-genai 3.9.0
 releases in the dump: ['adk-2.16.1_genai-3.9.0', 'adk-none_genai-3.9.0']; spans: 463
 
-PER TRACE: trace environment start_utc topic | model_calls judge_rounds tokens_in tokens_out cost_usd root_ms
-1e97b3b5 local 22:32:13 Composting at home (local, browser) | 5 2 10729 8127 0.029746 62104
-76485f84 local-before 22:35:14 Curling (local-before, ask.sh: pre-change plugin, ID token fetched for localhost) | 5 2 8473 8230 0.028927 128342
-34e41978 local 22:37:54 Curling (local, ask.sh) | 3 1 2823 3986 0.013370 32914
-b4354600 cloudrun 22:39:15 Home espresso for beginners (cloudrun, browser, first request to the new revisions) | 5 2 10213 9051 0.032259 74253
-b5dbee78 cloudrun 22:40:37 Curling (cloudrun, ask.sh) | 3 1 2607 4410 0.014534 32353
-51d66008 cloudrun 22:41:09 Sourdough bread baking (cloudrun, ask.sh) | 5 2 8285 6725 0.024317 48707
-31220aa7 cloudrun 22:41:58 Beekeeping for beginners (cloudrun, ask.sh) | 5 2 8841 9930 0.034211 75218
-b35e3a3c cloudrun 22:43:14 Intro to birdwatching (cloudrun, ask.sh) | 3 1 2880 4315 0.014385 35176
-51126d56 cloudrun 22:44:12 Knife sharpening basics (cloudrun, browser) | 3 1 3468 4423 0.015003 40557
+PER TRACE: trace environment start_utc topic | model_calls judge_rounds tokens_in tokens_out cost_usd root_ms root_s
+1e97b3b5 local 22:32:13 Composting at home (local, browser) | 5 2 10729 8127 0.029746 62104 62.1
+76485f84 local-before 22:35:14 Curling (local-before, ask.sh: pre-change plugin, ID token fetched for localhost) | 5 2 8473 8230 0.028927 128342 128.3
+34e41978 local 22:37:54 Curling (local, ask.sh) | 3 1 2823 3986 0.013370 32914 32.9
+b4354600 cloudrun 22:39:15 Home espresso for beginners (cloudrun, browser, first request after the deploy; instances already up) | 5 2 10213 9051 0.032259 74253 74.3
+b5dbee78 cloudrun 22:40:37 Curling (cloudrun, ask.sh) | 3 1 2607 4410 0.014534 32353 32.4
+51d66008 cloudrun 22:41:09 Sourdough bread baking (cloudrun, ask.sh) | 5 2 8285 6725 0.024317 48707 48.7
+31220aa7 cloudrun 22:41:58 Beekeeping for beginners (cloudrun, ask.sh) | 5 2 8841 9930 0.034211 75218 75.2
+b35e3a3c cloudrun 22:43:14 Intro to birdwatching (cloudrun, ask.sh) | 3 1 2880 4315 0.014385 35176 35.2
+51126d56 cloudrun 22:44:12 Knife sharpening basics (cloudrun, browser) | 3 1 3468 4423 0.015003 40557 40.6
 
 CLOUD RUN totals: model_calls 24 tokens_in 36294 tokens_out 38854 cost_usd 0.134709
 CLOUD RUN cost per course: min 0.014385 max 0.034211
 CLOUD RUN warm root seconds, 1 judge round(s): min 32.4 max 40.6 runs 3
-CLOUD RUN warm root seconds, 2 judge round(s): min 48.7 max 75.2 runs 2
+CLOUD RUN warm root seconds, 2 judge round(s): min 48.7 max 75.2 runs 3
 
 MODEL CALLS: trace service input_tokens output_tokens cost_usd chat_ms
 1e97b3b5 researcher 110 2132 0.006451 20447
@@ -165,6 +165,18 @@ b5dbee78 cloudrun 1 {"queries": ["what is curling history rules equipment", "cur
 31220aa7 cloudrun 2 {"queries": ["beekeeping for beginners guide equipment and requirements", "types of beehives for beginners comparison", "legal requirements for beekeeping in US
 b35e3a3c cloudrun 1 {"queries": ["introduction to birdwatching for beginners", "essential birdwatching gear for beginners", "basic bird identification tips for beginners", "best pl
 51126d56 cloudrun 1 {"queries": ["knife sharpening basics course outline", "fundamentals of knife sharpening for beginners", "whetstone sharpening techniques step by step", "differ
+
+RANGES quoted in the article
+hop overhead ms, local: min 35 max 275 n 6
+agent-card GET ms, local: min 3 max 4 n 6
+hop overhead ms, local-before: min 12680 max 12817 n 3
+agent-card GET ms, local-before: min 12591 max 12785 n 3
+hop overhead ms, cloudrun: min 64 max 370 n 18
+agent-card GET ms, cloudrun: min 123 max 123 n 1
+second round share of run cost: min 30.7% max 40.5% runs 5
+second round cost usd: min 0.008144 max 0.013859
+content builder input tokens: one round 1285-1717; two rounds 2822-3604
+two judge rounds in 5 of 9 runs
 
 METADATA SERVER calls, cloudrun: trace ms
 b4354600 1.51 21.64 2.48 1.89 20.43 1.54 1.47 1.89 20.08 1.57 1.42 1.96 20.14 1.82 1.97

@@ -1,7 +1,7 @@
 ---
 title: "Tracing a Four-Agent ADK Course Creator Across Cloud Run With Sentry"
 published: false
-description: "A Google ADK researcher, judge, content builder and orchestrator talk over A2A on Cloud Run. Sentry Agent Tracing shows every model call, token and dollar in one trace, and the traces led to four fixes."
+description: "A Google ADK researcher, judge, content builder and orchestrator talk over A2A on Cloud Run. Sentry Agent Tracing shows every model call, token and dollar in one trace, and the traces showed what to fix."
 tags: devchallenge, sentrychallenge, adk, ai
 cover_image: https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/article/devto-cover.ad6f888c.jpg
 ---
@@ -12,7 +12,7 @@ This article traces a multi-agent system built with Google's Agent Development K
 
 https://github.com/xbill9/multi-agent-loop-sentry
 
-**Sentry has no ADK integration, so one ADK plugin supplies the agent and tool spans, and Sentry's own Gemini, httpx and FastAPI integrations supply the rest.** The traces then showed where the time and the money went: a 13-second wait on every local hop, cold starts worth up to 18.8 seconds per agent, a second judge round that costs 30 to 44% of a run, conversations split four ways, and a search tool that never appeared as a tool call. Each one is fixed or measured below.
+**Sentry has no ADK integration, so one ADK plugin supplies the agent and tool spans, and Sentry's own Gemini, httpx and FastAPI integrations supply the rest.** The traces then showed where the time and the money went: a wait of 12,680 to 12,817 ms on every local hop, conversations split four ways, a search tool that never appeared as a tool call, and a second judge round that costs 30.7 to 40.5% of a run. Every figure below comes from runs on google-adk 2.16.1 and google-genai 3.9.0, and every span records those versions itself.
 
 ---
 
@@ -28,7 +28,7 @@ The agent is the course creator from Google's Production-Ready AI Roadshow codel
 | Orchestrator | `SequentialAgent`, `LoopAgent`, `RemoteA2aAgent` | Loops researcher and judge up to three times, then calls the content builder |
 | Course creator | FastAPI web app | Streams progress and shows the course |
 
-It is for anyone who wants a first course on a subject in about a minute. Every agent runs `gemini-3-flash-preview` on Vertex AI. The orchestrator reaches the other three over A2A, so one click in the browser crosses five services.
+It is for anyone who wants a first course on a subject in under a minute and a half. Every agent runs `gemini-3-flash-preview` on Vertex AI. The orchestrator reaches the other three over A2A, so one click in the browser crosses five services.
 
 ---
 
@@ -40,13 +40,13 @@ https://sentry-course-creator-wgcq55zbfq-uc.a.run.app
 
 Type a topic and press **Start Building**. The progress card steps through Researching, Fact-Checking and Writing:
 
-![The course creator on Cloud Run while the agents work on "Home espresso for beginners"](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/ui-building.jpg)
+![The course creator on Cloud Run while the agents work on "Knife sharpening basics"](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/ui-building.jpg)
 
 Then the course opens with its table of contents:
 
-![The finished course, "Mastering Home Espresso", served from Cloud Run](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/ui-course.jpg)
+![The finished course, "Home Espresso Mastery: From Novice to Barista", served from Cloud Run](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/ui-course.jpg)
 
-The services scale to zero when idle, so the first request after a quiet spell takes about two minutes while the containers start. Later requests take 37 to 49 seconds for one judge round.
+A course takes 32.4 to 40.6 seconds when the judge passes the research on the first round, and 48.7 to 75.2 seconds when it asks for a second.
 
 ---
 
@@ -54,7 +54,7 @@ The services scale to zero when idle, so the first request after a quiet spell t
 
 https://github.com/xbill9/multi-agent-loop-sentry
 
-The repository starts from the updated codelab (https://github.com/xbill9/multi-agent-loop). Everything Sentry-specific is in `shared/sentry_tracing.py`, the localhost change in `shared/authenticated_httpx.py`, and the deploy flags in `deploy.sh`. `make run` starts all five services locally, `make ask` sends one topic, and `make deploy` builds the five Cloud Run services.
+The repository starts from the updated codelab (https://github.com/xbill9/multi-agent-loop). Everything Sentry-specific is in `shared/sentry_tracing.py`, the localhost change in `shared/authenticated_httpx.py`, and the deploy flags in `deploy.sh`. `make run` starts all five services locally, `make ask` sends one topic, and `make deploy` builds the five Cloud Run services. Every service pins google-adk 2.16.1 and google-genai 3.9.0 or later.
 
 ---
 
@@ -62,9 +62,14 @@ The repository starts from the updated codelab (https://github.com/xbill9/multi-
 
 #### Step 1 — Initialise the Sentry SDK in Every Service
 
-Each service calls one `init()` at startup. The DSN comes from `SENTRY_DSN`, and the service name goes in `server_name`, so every span says which container produced it:
+Each service calls one `init()` at startup. The DSN comes from `SENTRY_DSN`, the service name goes in `server_name`, and `release` is built from the installed package versions, so every span says which container produced it and on which versions:
 
 ```python
+def release() -> str:
+    """The installed google-adk and google-genai versions, read at start-up."""
+    return f"adk-{_version('google-adk')}_genai-{_version('google-genai')}"
+
+
 def init(service: str) -> bool:
     dsn = os.environ.get("SENTRY_DSN")
     if not dsn:
@@ -73,19 +78,20 @@ def init(service: str) -> bool:
         dsn=dsn,
         environment=os.environ.get("SENTRY_ENVIRONMENT", "local"),
         server_name=service,
+        release=release(),
         traces_sample_rate=1.0,
     )
     sentry_sdk.set_tag("service", service)
     return True
 ```
 
-With that alone, Sentry Python SDK 3.1.0 turns on three integrations:
+Every agent service, local and on Cloud Run, reports `adk-2.16.1_genai-3.9.0`; the web app, which has no ADK, reports `adk-none_genai-3.9.0`. With `init()` alone, Sentry Python SDK 3.1.0 turns on three integrations:
 
-- **google-genai** records every Gemini call as a `gen_ai.chat` span with the model, input and output tokens, and Sentry's cost estimate. It wraps `generate_content` and `generate_content_stream`, sync and async, which covers the async client ADK uses.
+- **google-genai** records every Gemini call as a `gen_ai.chat` span with the model, input and output tokens, and Sentry's cost estimate.
 - **httpx** puts the `sentry-trace` and `baggage` headers on every outgoing request, including the A2A calls between agents.
 - **FastAPI** reads those headers on the way in, so the remote agent's spans join the caller's trace.
 
-That gives one trace per request across five services. It does not give agents or tools: Sentry has integrations for OpenAI Agents and Pydantic AI, and none for ADK.
+That gives one trace per request across five services. Agents and tools need more: Sentry has integrations for OpenAI Agents and Pydantic AI, and none for ADK.
 
 #### Step 2 — Add the Agent and Tool Spans With an ADK Plugin
 
@@ -106,7 +112,7 @@ async def before_agent_callback(self, *, agent, callback_context):
     self._start(("agent", callback_context.invocation_id, agent.name), f"invoke_agent {agent.name}", attributes)
 ```
 
-Tool calls get `gen_ai.execute_tool` spans with `gen_ai.tool.name`, the arguments and the result, and a tool that raises gets `status = "error"`. Steps 3 and 4 below cover the conversation id and the search tool.
+Tool calls get `gen_ai.execute_tool` spans with `gen_ai.tool.name`, the arguments and the result, and a tool that raises gets `status = "error"`. The Bonus section covers the conversation id and the search tool.
 
 The plugin goes in two places: ADK's FastAPI app takes it as an extra plugin, and the A2A routes each agent serves get it on their own `Runner`:
 
@@ -116,7 +122,7 @@ if sentry_tracing.init(os.environ.get("K_SERVICE") or os.path.basename(agents_di
     extra_plugins = [*(extra_plugins or []), "sentry_tracing.SentryPlugin"]
 ```
 
-#### Step 3 — Deploy With the DSN and CPU Always Allocated
+#### Step 3 — Deploy With the DSN
 
 `deploy.sh` passes the DSN and an environment name to each of the five services:
 
@@ -125,7 +131,7 @@ if sentry_tracing.init(os.environ.get("K_SERVICE") or os.path.basename(agents_di
 --no-cpu-throttling \
 ```
 
-`--no-cpu-throttling` is there because of what the traces showed, in the next section.
+`--no-cpu-throttling` keeps CPU allocated while an instance is up, so the SDK's background thread can send a request's last spans after the response has gone out.
 
 #### Where Each Signal Shows Up
 
@@ -136,6 +142,7 @@ if sentry_tracing.init(os.environ.get("K_SERVICE") or os.path.basename(agents_di
 | Tool calls | `SentryPlugin` (`gen_ai.execute_tool`) | Agents → Tool Calls |
 | One request across five services | httpx and FastAPI integrations | Traces → waterfall |
 | Conversations | `gen_ai.conversation.id` set by the plugin | Agents → Conversations |
+| Package versions | `release` set by `init()` | every span, trace header |
 
 ---
 
@@ -143,35 +150,34 @@ if sentry_tracing.init(os.environ.get("K_SERVICE") or os.path.basename(agents_di
 
 #### How the Agent Performs
 
-Five runs on Cloud Run, three from the command line and two from the browser. Tokens and cost are Sentry's own sums over each trace's `gen_ai.chat` spans:
+Six runs on Cloud Run, two from the browser and four from the command line. Tokens and cost are summed over each trace's `gen_ai.chat` spans:
 
 | Topic | Judge rounds | Model calls | Tokens in / out | Cost | Total time |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Curling | 1 | 3 | 2,795 / 4,561 | $0.015081 | 42.3 s |
-| Sourdough bread baking | 1 | 3 | 3,012 / 4,489 | $0.014973 | 36.8 s |
-| Intro to birdwatching | 1 | 3 | 3,950 / 5,584 | $0.018727 | 48.7 s |
-| Beekeeping for beginners | 2 | 5 | 8,282 / 7,208 | $0.025765 | 86.5 s |
-| Home espresso for beginners | 2 | 5 | 10,198 / 8,794 | $0.031481 | 124.4 s |
+| Curling | 1 | 3 | 2,607 / 4,410 | $0.014534 | 32.4 s |
+| Intro to birdwatching | 1 | 3 | 2,880 / 4,315 | $0.014385 | 35.2 s |
+| Knife sharpening basics | 1 | 3 | 3,468 / 4,423 | $0.015003 | 40.6 s |
+| Sourdough bread baking | 2 | 5 | 8,285 / 6,725 | $0.024317 | 48.7 s |
+| Home espresso for beginners | 2 | 5 | 10,213 / 9,051 | $0.032259 | 74.3 s |
+| Beekeeping for beginners | 2 | 5 | 8,841 / 9,930 | $0.034211 | 75.2 s |
 
-A course costs between one and a half and three cents. Almost all the time is model time: in the Curling run the researcher's Gemini call took 14,992 ms, the judge's 9,215 ms and the content builder's 13,399 ms, against a 42.3-second request.
+A course costs $0.014385 to $0.034211. Almost all the time is model time: in the three one-round runs the Gemini calls add up to 99.0 to 99.2% of the request.
 
-The researcher's first call sends 102 to 110 input tokens and gets 1,378 to 2,521 back. The judge and content builder each read the research, so their input is 1,280 tokens or more on every run, and it grows with every judge round.
+The researcher's first call sends 102 to 110 input tokens and gets 1,290 to 2,132 back. The judge and content builder each read the research, so their input is 1,220 tokens or more on every run, and it grows with every judge round.
 
 #### What Went Wrong, and How Each One Was Fixed
 
-**1. Every local hop waited 13 seconds before it started.** Run locally, each orchestrator span for a remote agent was about 13 seconds longer than that agent's own span:
+**1. Every local hop waited more than 12 seconds before it started.** The same Curling topic ran locally twice: once with the HTTP client fetching a Google ID token for every remote service, and once with the change below. With the token fetch, each orchestrator span for a remote agent was 12,680 to 12,817 ms longer than that agent's own span, and the gap sits on the first request to each service:
 
-| Agent | Orchestrator's span | Agent's own span | Difference |
-| :--- | :---: | :---: | :---: |
-| Researcher | 27,895 ms | 14,988 ms | 12,907 ms |
-| Judge | 16,730 ms | 3,935 ms | 12,795 ms |
-| Content builder | 25,288 ms | 12,797 ms | 12,491 ms |
+![Local trace before the change: GET /list-apps takes 12.89 s on the client and 0.81 ms on the server, and the researcher's agent card 12.59 s against 1.12 ms](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/local-before-trace-idtoken-wait.jpg)
 
-The waterfall puts the gap on the first request to each service: the agent-card fetches took 12.5 to 13.0 seconds, and the web app's `/list-apps` took 12.99 s on the client against 0.86 ms on the server:
+| Hop | With the token fetch | Without |
+| :--- | :---: | :---: |
+| Web app → orchestrator `/list-apps`, client | 12,886.92 ms | 3.14 ms |
+| Orchestrator → agent card fetches | 12,591 to 12,785 ms | 3 to 4 ms |
+| Orchestrator's span minus the agent's own span | 12,680 to 12,817 ms | 35 to 275 ms |
 
-![Local trace: the web app's GET /list-apps takes 12.99 s on the client and 0.86 ms on the server](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/local-trace-idtoken-wait.jpg)
-
-The time goes to the HTTP client's auth: it fetches a Google ID token for every remote service, and off Google Cloud the library first waits for a metadata server that is not there:
+Off Google Cloud, the auth library first waits for a metadata server that is not there:
 
 ```python
 t = time.time()
@@ -183,12 +189,13 @@ print(f"fetch_id_token_credentials: {time.time()-t:.2f} s")
 ```
 
 ```plaintext
-google-auth 2.63.5 2026-12-11T20:15:09Z workstation, off Google Cloud
+# env: google-auth 2.63.5; google-adk 2.16.1; google-genai 3.9.0; sentry-sdk 3.1.0
+2026-12-11T22:37:28Z workstation, off Google Cloud
 DefaultCredentialsError
-fetch_id_token_credentials: 12.03 s
+fetch_id_token_credentials: 12.09 s
 ```
 
-A service on `localhost` needs no token, so the client now skips it there:
+A service on `localhost` needs no token, so the client skips it there:
 
 ```python
 host = urlparse(remote_service_url).hostname
@@ -197,66 +204,37 @@ return httpx.AsyncClient(
     auth=None if local else _IdentityTokenAuth(remote_service_url),
 ```
 
-After the change, the differences are 262 ms, 26 ms and 34 ms. On Cloud Run the token comes from the metadata server, whose calls took 2.69 ms and 25.09 ms in the Beekeeping waterfall below, so the deployed services never had the wait.
+On Cloud Run the token comes from the metadata server, whose calls took 1.42 to 21.64 ms in the espresso trace, and the orchestrator's spans run 64 to 370 ms longer than the agents' own.
 
-**2. On Cloud Run, the last spans of a request arrived with the next request.** Sentry's SDK sends spans from a background thread. Cloud Run throttles a container's CPU once its response is done, so the root span of a request sat in memory until that service got more traffic. `--no-cpu-throttling` keeps CPU allocated while an instance is alive, and the 73-span Beekeeping trace then arrived complete with no follow-up request:
+**2. The judge's second round is the costliest choice the agent makes.** When the judge returns `fail`, the loop runs the researcher and the judge again, and the content builder then reads the longer research. Five of the nine runs needed a second round:
 
-![The 73-span Beekeeping trace on Cloud Run: two researcher and judge rounds, then the content builder](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-beekeeping-trace.jpg)
+- The second round cost $0.008144 to $0.013859, 30.7 to 40.5% of its run
+- The content builder read 1,285 to 1,717 input tokens after one round, and 2,822 to 3,604 after two
 
-Instances still scale to zero when idle.
+The Agent Activity view shows the loop call by call, with the search queries of each round:
 
-**3. Cold starts cost up to 18.8 seconds per agent.** The espresso run was the first request after the services had scaled to zero. Its waterfall shows each hop waiting for a container to start:
-
-| Hop | Cold (espresso) | Warm (other runs) |
-| :--- | :---: | :---: |
-| Web app → orchestrator `/list-apps` | 10,114 ms | 192–355 ms |
-| Orchestrator → researcher agent card | 18,786 ms | 142–243 ms |
-| Orchestrator → judge agent card | 11,983 ms | 119–248 ms |
-| Orchestrator → content builder agent card | 13,515 ms | 133–199 ms |
-
-On the server side `/list-apps` took 72.81 ms on the same request, so the rest is container start. Each agent starts only when the orchestrator first calls it, so the waits add up one after another along the pipeline:
-
-![Espresso trace on Cloud Run: /list-apps 10.11 s on the client, then an 18.79 s agent-card fetch to the researcher](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-espresso-waterfall.jpg)
-
-This one is measured and left as is. `--min-instances 1` on the four agent services would remove it, and bills for four idle containers around the clock.
-
-**4. The judge's second round is the costliest choice the agent makes.** When the judge returns `fail`, the loop runs the researcher and the judge again, and the content builder then reads the longer research. Sentry's per-call costs, summed in `article/evidence/arithmetic.txt`:
-
-- Beekeeping: the second round cost $0.011293, 43.8% of the run
-- Espresso: the second round cost $0.009619, 30.6% of the run
-- The content builder read 1,366 and 1,503 input tokens after one round, and 2,907 and 3,434 after two
-
-The Agent Activity view shows the loop call by call, with each call's model, tokens and cost:
-
-![Agent Activity for the espresso trace: researcher, judge, escalation check, researcher again, judge again](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-espresso-agent-activity.jpg)
-
-The judge's feedback on the espresso run named inaccuracies in the research, and the second round passed. So the extra round buys a better course, and its price is now a number: about a cent.
+![Agent Activity for the beekeeping trace on Cloud Run: researcher with google_search, judge, escalation check, then researcher and judge again](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-beekeeping-agent-activity.jpg)
 
 ---
 
 ## Traces and Screenshots
 
-The Agents dashboard for the four Cloud Run runs before the plugin change: $0.0873 estimated, every call on `gemini-3-flash-preview`, 46 agent runs, and an empty Tool Calls panel:
+The Agents dashboard for the six Cloud Run runs: 24 LLM calls, all on `gemini-3-flash-preview`, 75,148 tokens, and 9 `google_search` tool calls:
 
-![Sentry Agents dashboard, environment cloudrun: Estimated Cost $0.0873, Agent Runs 46, Tool Calls no data](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-agents-dashboard.jpg)
+![Sentry AI Agents dashboard, environment cloudrun: LLM Calls 24, Tokens Used 75,148, Tool Calls 9 google_search](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-agents-dashboard.jpg)
 
-The same dashboard after the birdwatching run, with `google_search` in Tool Calls and the run listed as one conversation:
+Its trace table gives each run's LLM calls, tool calls, tokens and cost:
 
-![Sentry Agents dashboard after the change: Estimated Cost $0.106, Agent Runs 55, Tool Calls 1 google_search, one conversation with google_search](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-agents-dashboard-after.jpg)
+![Sentry traces table for the six Cloud Run runs with root duration, LLM calls, tool calls, tokens and cost](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-agents-traces.jpg)
 
-The birdwatching conversation: one trace, three LLM calls, 9.5K tokens, $0.0187, with the research loop and the content builder as its two steps:
+The beekeeping trace, one request across all five services, with the `google_search` span under the researcher:
 
-![Sentry Conversation view for the birdwatching course: LLM Calls 3, Tokens 9.5K, Cost $0.0187, Traces 1, Tools google_search](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-conversation-birdwatching.jpg)
+![The beekeeping trace on Cloud Run: web app, orchestrator, researcher with its Gemini call and google_search span, then the judge](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-beekeeping-trace.jpg)
 
-The figures in this article come from Sentry's span query, the same data the Explore views use, and are archived in `article/evidence/` in the repository:
+The figures in this article come from Sentry's span query, the same data the Explore views use. All 463 spans of the nine traces are archived in `article/evidence/sentry-spans.psv`, and `article/analyze_spans.py` computes every sum and range from them:
 
 ```plaintext
-PER TRACE, environment cloudrun, span.op:gen_ai.chat, Sentry aggregates: trace calls in out cost_usd
-918f7bba 3 2795 4561 0.015081
-ac286927 3 3012 4489 0.014973
-7023aea6 5 8282 7208 0.025765
-e1151f9a 5 10198 8794 0.031481
-d917e84c 3 3950 5584 0.018727
+CLOUD RUN totals: model_calls 24 tokens_in 36294 tokens_out 38854 cost_usd 0.134709
 ```
 
 ---
@@ -265,31 +243,23 @@ d917e84c 3 3950 5584 0.018727
 
 #### Conversations: One Request Showed Up as Four
 
-With the ADK session id as the conversation id, the espresso run listed four conversations. Each service runs its own ADK session, so the orchestrator, researcher, judge and content builder each reported a different id:
+With the ADK session id as the conversation id, one Curling request listed four conversations. Each service runs its own ADK session, so the orchestrator, researcher, judge and content builder each report a different id:
 
-```plaintext
-e1151f9a orchestrator 95230490-d75d-4fdc-8669-d639474b4874 9
-e1151f9a judge e7bd015f-ecef-4c21-bb70-1d447ad25274 4
-e1151f9a content-builder 280d8c67-c1c4-47fd-b9be-15f4553fa36c 2
-e1151f9a researcher 02a5145c-2c15-4624-bf9f-54021249ecec 4
-```
+![Sentry Conversations for the run with session ids: one Curling request listed as four conversations](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/local-before-conversations.jpg)
 
-Every service already shares the trace id, which Sentry's headers carry across each A2A hop, so the plugin now uses it as the conversation id. The birdwatching run reports one id in all four services, and the Conversations view shows it as one course:
+Every service already shares the trace id, which Sentry's headers carry across each A2A hop, so the plugin uses it as the conversation id. All eight runs with the change report one id across the four services, equal to the trace id, and each course is one conversation:
 
-```plaintext
-d917e84c content-builder d917e84cc6f44baca236ab2ad04eb5e3 2
-d917e84c judge d917e84cc6f44baca236ab2ad04eb5e3 2
-d917e84c orchestrator d917e84cc6f44baca236ab2ad04eb5e3 6
-d917e84c researcher d917e84cc6f44baca236ab2ad04eb5e3 3
-```
+![Sentry Conversations on Cloud Run: six courses, six conversations, each with google_search](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-conversations.jpg)
 
 The web app starts a new ADK session for every course, so for this app one trace and one conversation are the same thing. A chat app with many turns per session would want the orchestrator's session id passed along instead.
 
 #### Tool Calls: The Search Tool Never Appeared
 
-The researcher has one tool, `google_search`, and the Tool Calls panel had no data. ADK hands `google_search` to Gemini as built-in grounding: the search runs inside the model call on Google's side, so no tool callback fires on ours.
+The researcher has one tool, `google_search`, and with tool callbacks alone the Tool Calls panel has no data:
 
-The search does leave a record. Gemini returns the queries it ran and the pages it used as `grounding_metadata` on the response, and ADK's `after_model_callback` sees it. The plugin turns that into an `execute_tool google_search` span:
+![Sentry AI Agents dashboard for the run without the search span: LLM Calls 5, Tool Calls no data to plot](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/local-before-agents-dashboard.jpg)
+
+ADK hands `google_search` to Gemini as built-in grounding: the search runs inside the model call on Google's side, so no tool callback fires on ours. The search does leave a record. Gemini returns the queries it ran and the pages it used as `grounding_metadata` on the response, and ADK's `after_model_callback` sees it. The plugin turns that into an `execute_tool google_search` span:
 
 ```python
 async def after_model_callback(self, *, callback_context, llm_response):
@@ -316,15 +286,15 @@ async def after_model_callback(self, *, callback_context, llm_response):
     return None
 ```
 
-On the birdwatching run the span's arguments hold the researcher's real queries, starting with "beginner birdwatching course curriculum outline" and "essential birdwatching equipment for beginners", and the result holds the source sites. The span has no duration of its own, because the search time is inside the model call's span.
+Every run with the change has one search span per researcher call. On the knife-sharpening run the span's arguments start with "knife sharpening basics course outline" and "whetstone sharpening techniques step by step", and the result holds the source sites. The span has no duration of its own, because the search time is inside the model call's span.
 
 #### Wasted Tokens: The Second Judge Round
 
-The second judge round is covered under What Went Wrong: 30.6% and 43.8% of the two runs that needed one. The second round's research replaces the first round's, so the first round's tokens buy only the judge's feedback. A sharper researcher prompt, or the judge's checklist given to the researcher up front, are the obvious next tests.
+The second round's research replaces the first round's, so the first round's tokens buy only the judge's feedback: 30.7 to 40.5% of a run, in five runs of nine. A sharper researcher prompt, or the judge's checklist given to the researcher up front, are the obvious next tests.
 
 ---
 
-🔎 Tip: Sentry's Explore views run on a span query API, and the browser session that shows the dashboard can call it from the page with `fetch('/api/0/organizations/<org>/events/?dataset=spans&field=sum(gen_ai.cost.total_tokens)&field=trace&query=span.op:gen_ai.chat')`. Sentry then does the sums, and the figures match the dashboard: the four earlier Cloud Run runs sum to $0.0872995, which the Agents dashboard shows as $0.0873.
+🔎 Tip: Sentry's Explore views run on a span query API, and the browser session that shows the dashboard can call it from the page with `fetch('/api/0/organizations/<org>/events/?dataset=spans&field=sum(gen_ai.cost.total_tokens)&field=trace&query=span.op:gen_ai.chat')`. Adding `release:<release>` to the query keeps the figures to one set of package versions.
 
 ---
 
@@ -352,17 +322,15 @@ For an ADK agent on Cloud Run, Sentry adds the views Cloud Trace leaves out: dol
 
 The goal of this article was to trace a four-agent ADK system on Cloud Run with Sentry Agent Tracing and use the traces to find what to fix. The key to the solution was one ADK plugin for agent and tool spans, on top of Sentry's Gemini, httpx and FastAPI integrations, which carry the trace across every A2A hop. The results were:
 
-- 🟢 One Sentry trace per course across five services, with every Gemini call's model, tokens and cost
-- 🟢 A course costs $0.015 to $0.031 and takes 37 to 49 seconds warm for one judge round
-- 🟢 Local A2A hops lost 12.5 to 12.9 seconds each to an ID-token lookup; skipping it on `localhost` cut that to 262 ms or less
-- 🟢 `--no-cpu-throttling` delivers each request's last spans without waiting for the next request
+- 🟢 One Sentry trace per course across five services, with every Gemini call's model, tokens and cost, and the package versions in `release`
+- 🟢 A course costs $0.014385 to $0.034211 and takes 32.4 to 40.6 seconds for one judge round
+- 🟢 Local A2A hops lost 12,680 to 12,817 ms each to an ID-token lookup; skipping it on `localhost` cut that to 275 ms or less
 - 🟢 One conversation per course, using the trace id, where ADK sessions gave four
 - 🟢 Gemini's built-in `google_search` shows up in Tool Calls with its real queries
-- ⚠️ A second judge round costs 30.6% to 43.8% of a run
-- ⚠️ Cold starts add 10.1 to 18.8 seconds per hop on the first request after idle
+- ⚠️ A second judge round costs 30.7 to 40.5% of a run and happened in five runs of nine
 - ❌ Sentry has no ADK integration; agent and tool spans need the plugin
 
-The runs used one Google Cloud project in `us-central1`, five Cloud Run services and one workstation, with `gemini-3-flash-preview` on Vertex AI and sentry-sdk 3.1.0. The Cloud Run images ran google-adk 2.15.0 and the local runs google-adk 2.16.1. Each topic ran once: five runs on Cloud Run and four locally, so the figures are single runs, not averages. Costs are Sentry's estimates from its model price table.
+The runs used one Google Cloud project in `us-central1`, five Cloud Run services and one workstation, with `gemini-3-flash-preview` on Vertex AI, google-adk 2.16.1, google-genai 3.9.0 and sentry-sdk 3.1.0, as each span's `release` and SDK version record. The Cloud Run images run CPython 3.12.16 and the workstation CPython 3.14.7. Each topic ran once: six runs on Cloud Run and three locally, so the figures are single runs, not averages. Costs are Sentry's estimates from its model price table.
 
 The strategy for tracing a multi-agent ADK system on Cloud Run with Sentry was validated with an incremental step by step approach.
 
