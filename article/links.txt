@@ -5,3 +5,4 @@ repo = https://github.com/xbill9/multi-agent-loop-sentry
 medium = SKIP
 builder = SKIP
 substack = SKIP
+linkedin = https://www.linkedin.com/feed/update/urn:li:activity:7537307967205937152/
