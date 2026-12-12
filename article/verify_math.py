@@ -222,6 +222,27 @@ def main():
     record("model", "Every agent runs gemini-3-flash-preview", "gemini-3-flash-preview", models,
            models == [("gemini-3-flash-preview", "gemini-3-flash-preview")])
 
+    # Cold start: the separate trace file, read on its own.
+    with open(os.path.join(HERE, "evidence", "sentry-spans-cold.psv")) as fh:
+        lines = [l.rstrip("\n").split("|") for l in fh if not l.startswith("#")]
+    cold = [dict(zip(lines[0], c)) for c in lines[1:]]
+    croot = next(float(s["span.duration"]) for s in cold if s["span.description"] == "POST /api/chat_stream")
+    waits = {}
+    for host in ("orchestrator", "researcher", "judge", "content-builder"):
+        gets = [s for s in cold if s["span.description"].startswith("GET ")]
+        c = next(float(s["span.duration"]) for s in gets if s["span.op"] == "http.client" and s["span.description"].startswith("GET https://sentry-" + host + "-"))
+        sv = next(float(s["span.duration"]) for s in gets if s["span.op"] == "http.server" and s["server_name"] == "sentry-" + host)
+        waits[host] = c - sv
+    total = sum(waits.values())
+    njudge = sum(1 for s in cold if s["span.op"] == "gen_ai.chat" and s["server_name"] == "sentry-judge")
+    record("cold-start", "Cold request: 79.5 s, one judge round; first-call waits 11.5 s orchestrator, 12.4 s judge, 15.3 s content builder; 39.36 s in all, the rest 40.18 s",
+           {"root_s": 79.5, "rounds": 1, "orchestrator_s": 11.5, "judge_s": 12.4, "content_builder_s": 15.3, "total_s": 39.36, "rest_s": 40.18},
+           {"root_s": round(croot / 1000, 1), "rounds": njudge, "orchestrator_s": round(waits["orchestrator"] / 1000, 1),
+            "judge_s": round(waits["judge"] / 1000, 1), "content_builder_s": round(waits["content-builder"] / 1000, 1),
+            "total_s": round(total / 1000, 2), "rest_s": round((croot - total) / 1000, 2)},
+           round(croot / 1000, 1) == 79.5 and njudge == 1 and round(total / 1000, 2) == 39.36 and round((croot - total) / 1000, 2) == 40.18
+           and [round(waits[h] / 1000, 1) for h in ("orchestrator", "judge", "content-builder")] == [11.5, 12.4, 15.3] and waits["researcher"] < 100)
+
     with open(OUT, "w") as fh:
         json.dump({"env": ENV, "records": records}, fh, indent=1, default=list)
     bad = [r["id"] for r in records if r["verdict"] != "VERIFIED"]

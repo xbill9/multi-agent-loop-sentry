@@ -1,0 +1,19 @@
+# Source: gcloud logging read, project aisprint-491218, run 2026-12-11 by the author's workstation.
+# env: sentry-sdk 3.1.0; google-adk 2.16.1; google-genai 3.9.0
+# Background job: sleep 1800 (30 minutes idle), then one ask.sh request. Its output:
+#   2026-12-11T22:50:37Z
+#   == cold run start 2026-12-11T23:20:37Z
+#       5 x 🔍 Researcher is gathering information...
+#       5 x ⚖️ Judge is evaluating findings...
+#       4 x ✍️ Content Builder is writing the course...
+#     total: 80 s
+#   == end 2026-12-11T23:21:57Z
+#   
+#   [exited with code 0]
+# Requests to any sentry- service between the previous run and the cold request (22:45:00Z to 23:20:36Z):
+2026-12-11T23:17:00.341598Z	sentry-course-creator	GET	https://sentry-course-creator-wgcq55zbfq-uc.a.run.app/
+2026-12-11T23:17:00.345101Z	sentry-researcher	GET	https://sentry-researcher-289270257791.us-central1.run.app/
+# Instance starts (startup probe succeeded) 23:20:00Z to 23:23:00Z:
+2026-12-11T23:20:49.598106Z	sentry-orchestrator	Default STARTUP TCP probe succeeded after 1 attempt for container "sentry-orchestrator-1" on port 8080.
+2026-12-11T23:21:19.095244Z	sentry-judge	Default STARTUP TCP probe succeeded after 1 attempt for container "sentry-judge-1" on port 8080.
+2026-12-11T23:21:44.889579Z	sentry-content-builder	Default STARTUP TCP probe succeeded after 1 attempt for container "sentry-content-builder-1" on port 8080.

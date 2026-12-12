@@ -520,6 +520,31 @@
    ],
    "verdict": "VERIFIED",
    "reason": "recomputed from evidence/sentry-spans.psv"
+  },
+  {
+   "id": "cold-start",
+   "statement": "Cold request: 79.5 s, one judge round; first-call waits 11.5 s orchestrator, 12.4 s judge, 15.3 s content builder; 39.36 s in all, the rest 40.18 s",
+   "paper_value": {
+    "root_s": 79.5,
+    "rounds": 1,
+    "orchestrator_s": 11.5,
+    "judge_s": 12.4,
+    "content_builder_s": 15.3,
+    "total_s": 39.36,
+    "rest_s": 40.18
+   },
+   "paper_source": "article/devto-sentry-agent-tracing.md",
+   "computed": {
+    "root_s": 79.5,
+    "rounds": 1,
+    "orchestrator_s": 11.5,
+    "judge_s": 12.4,
+    "content_builder_s": 15.3,
+    "total_s": 39.36,
+    "rest_s": 40.18
+   },
+   "verdict": "VERIFIED",
+   "reason": "recomputed from evidence/sentry-spans.psv"
   }
  ]
 }

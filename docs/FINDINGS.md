@@ -21,3 +21,4 @@ Findings, all computed in `analysis.txt`:
 - Conversations: four ids for one request with session ids; one id, equal to the trace id, in the other eight runs.
 - Tool calls: no execute_tool span in `local-before`; 11 google_search spans for 12 researcher calls in the other eight runs (the plugin records a search only when the response lists queries).
 - Release: agents report adk-2.16.1_genai-3.9.0 everywhere; the Cloud Run web app image reports adk-none_genai-3.9.0; the local web app runs on the workstation python3, which has ADK, and reports adk-2.16.1_genai-3.9.0.
+- Cold start (trace 9b7105ff, `article/evidence/sentry-spans-cold.psv`, `cold-start-logs.txt`): after 30 idle minutes one request took 79.5 s with one judge round. The orchestrator, judge and content builder started cold and their first callers waited 11.5 s, 12.4 s and 15.3 s; the four first calls waited 39.36 s in all, 49.5% of the run.

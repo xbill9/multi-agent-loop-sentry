@@ -221,6 +221,23 @@ The Agent Activity view shows the loop call by call, with the search queries of 
 
 ![Agent Activity for the beekeeping trace on Cloud Run: researcher with google_search, judge, escalation check, then researcher and judge again](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-beekeeping-agent-activity.jpg)
 
+**3. The first course after a quiet half hour took 79.5 seconds, and half of that was services starting.** Cloud Run scales an idle service to zero. One "Pour-over coffee basics" request went out after 30 minutes with no run. A page fetch at 23:17:00 had already started the web app and the researcher, so the orchestrator, judge and content builder started cold. Each one shows up where it is first called: the caller's GET runs for seconds while the service's own span takes 39.6 to 60.5 ms.
+
+![Cold trace on Cloud Run: the web app's GET /list-apps to the orchestrator takes 11.57 s, the orchestrator's own GET /list-apps 60.52 ms](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-cold-orchestrator-wait.jpg)
+
+| First call | Caller waited |
+| :--- | :---: |
+| Web app → orchestrator `/list-apps` | 11.5 s |
+| Orchestrator → researcher agent card (already running) | 74.9 ms |
+| Orchestrator → judge agent card | 12.4 s |
+| Orchestrator → content builder agent card | 15.3 s |
+
+The pipeline calls the agents one after another, so each starts only when the step before it is done and the waits add up: 39.36 s in all, 49.5% of the run. The other 40.18 s match the slowest one-round run. Cloud Run's logs record the three instances passing their startup check at 23:20:49, 23:21:19 and 23:21:44, in step with the three waits.
+
+![Cold trace, content builder: the orchestrator's GET for the agent card takes 15.40 s and the content builder's own span 52.39 ms](https://raw.githubusercontent.com/xbill9/multi-agent-loop-sentry/main/docs/img/cloudrun-cold-content-builder-wait.jpg)
+
+`--min-instances 1` keeps one instance of each service running, billed while idle. This deployment stays at zero, so the first course after a quiet period takes about this long; the effect of the setting is untested here. The trace is archived in `article/evidence/sentry-spans-cold.psv` and the Cloud Run log lines in `article/evidence/cold-start-logs.txt`.
+
 ---
 
 ## Traces and Screenshots
@@ -334,9 +351,10 @@ The goal of this article was to trace a four-agent ADK system on Cloud Run with 
 - 🟢 One conversation per course, using the trace id, where ADK sessions gave four
 - 🟢 Gemini's built-in `google_search` shows up in Tool Calls with its real queries
 - ⚠️ A second judge round costs 30.7 to 40.5% of a run and happened in five runs of nine
+- ⚠️ The first course after 30 idle minutes took 79.5 seconds, 39.36 of them waiting for three services to start
 - ❌ Sentry has no ADK integration; agent and tool spans need the plugin
 
-The runs used one Google Cloud project in `us-central1`, five Cloud Run services and one workstation, with `gemini-3-flash-preview` on Vertex AI, google-adk 2.16.1, google-genai 3.9.0 and sentry-sdk 3.1.0, as each span's `release` and SDK version record. The Cloud Run images run CPython 3.12.16 and the workstation CPython 3.14.7. Each topic ran once: six runs on Cloud Run and three locally, so the figures are single runs, not averages; `article/evidence/stat_audit.json` holds the interval and the exact tests behind each comparison. Costs are Sentry's estimates from its model price table.
+The runs used one Google Cloud project in `us-central1`, five Cloud Run services and one workstation, with `gemini-3-flash-preview` on Vertex AI, google-adk 2.16.1, google-genai 3.9.0 and sentry-sdk 3.1.0, as each span's `release` and SDK version record. The Cloud Run images run CPython 3.12.16 and the workstation CPython 3.14.7. Each topic ran once: six runs on Cloud Run and three locally, plus the cold-start run on Cloud Run, kept apart from the nine, so the figures are single runs, not averages; `article/evidence/stat_audit.json` holds the interval and the exact tests behind each comparison. Costs are Sentry's estimates from its model price table.
 
 The strategy for tracing a multi-agent ADK system on Cloud Run with Sentry was validated with an incremental step by step approach.
 

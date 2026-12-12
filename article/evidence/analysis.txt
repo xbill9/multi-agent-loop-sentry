@@ -180,3 +180,11 @@ two judge rounds in 5 of 9 runs
 
 METADATA SERVER calls, cloudrun: trace ms
 b4354600 1.51 21.64 2.48 1.89 20.43 1.54 1.47 1.89 20.08 1.57 1.42 1.96 20.14 1.82 1.97
+
+# Computed from evidence/sentry-spans-cold.psv
+COLD START trace 9b7105ff: spans 61, judge rounds 1, root 79536.14 ms = 79.54 s
+first call to orchestrator: client 11572.0 ms, server 60.5 ms, wait 11511.5 ms = 11.5 s
+first call to researcher: client 134.5 ms, server 59.6 ms, wait 74.9 ms = 0.1 s
+first call to judge: client 12468.3 ms, server 39.6 ms, wait 12428.7 ms = 12.4 s
+first call to content_builder: client 15398.3 ms, server 52.4 ms, wait 15345.9 ms = 15.3 s
+total wait on first calls: 39360.9 ms = 39.36 s; share of the run 49.5%; rest of the run 40.18 s

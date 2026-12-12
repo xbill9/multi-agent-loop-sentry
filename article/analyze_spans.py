@@ -13,6 +13,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "evidence", "sentry-spans.psv")
+COLD_SRC = os.path.join(HERE, "evidence", "sentry-spans-cold.psv")
 
 # Topic and how each run was started, from the run log of 2026-12-11 (UTC start times).
 RUNS = {
@@ -26,12 +27,11 @@ RUNS = {
     "b35e3a3c": ("Intro to birdwatching", "cloudrun, ask.sh"),
     "51126d56": ("Knife sharpening basics", "cloudrun, browser"),
 }
-COLD = set()  # traces of requests that met scaled-to-zero services
 AGENTS = ("researcher", "judge", "content_builder")
 
 
-def load():
-    with open(SRC) as f:
+def load(src=SRC):
+    with open(src) as f:
         lines = [line for line in f if not line.startswith("#")]
     rows = list(csv.DictReader(lines, delimiter="|"))
     for r in rows:
@@ -79,7 +79,7 @@ def main():
     costs = [s["cost"] for s in cloud.values()]
     print(f"CLOUD RUN cost per course: min {min(costs):.6f} max {max(costs):.6f}")
     for n in (1, 2):
-        roots = [s["root"] / 1000 for t, s in cloud.items() if s["rounds"] == n and t not in COLD]
+        roots = [s["root"] / 1000 for t, s in cloud.items() if s["rounds"] == n]
         if roots:
             print(f"CLOUD RUN warm root seconds, {n} judge round(s): min {min(roots):.1f} max {max(roots):.1f} runs {len(roots)}")
     print()
@@ -180,6 +180,31 @@ def main():
         meta = [f"{r['dur']:.2f}" for r in spans if "metadata.google.internal" in r["span.description"]]
         if meta:
             print(t, " ".join(meta))
+
+    print()
+    cold_report()
+
+
+def cold_report():
+    """The first request after 30 idle minutes, kept apart from the nine runs above."""
+    (t, spans), = load(COLD_SRC).items()
+    root = next(r for r in spans if r["span.description"] == "POST /api/chat_stream")
+    judge_calls = sum(1 for r in spans if r["span.op"] == "gen_ai.chat" and r["service"] == "judge")
+    print(f"# Computed from evidence/sentry-spans-cold.psv")
+    print(f"COLD START trace {t}: spans {len(spans)}, judge rounds {judge_calls}, root {root['dur']:.2f} ms = {root['dur'] / 1000:.2f} s")
+    first = [("orchestrator", "/list-apps"), ("researcher", "agent-card.json"),
+             ("judge", "agent-card.json"), ("content_builder", "agent-card.json")]
+    total = 0.0
+    for svc, path in first:
+        host = svc.replace("_", "-")
+        # The first request to each service is its one GET (descriptions are cut at 90 characters).
+        client = next(r for r in spans if r["span.op"] == "http.client" and r["span.description"].startswith(f"GET https://sentry-{host}-"))
+        server = next(r for r in spans if r["span.op"] == "http.server" and r["service"] == svc and r["span.description"].startswith("GET ") and path in r["span.description"])
+        wait = client["dur"] - server["dur"]
+        total += wait
+        print(f"first call to {svc}: client {client['dur']:.1f} ms, server {server['dur']:.1f} ms, wait {wait:.1f} ms = {wait / 1000:.1f} s")
+    print(f"total wait on first calls: {total:.1f} ms = {total / 1000:.2f} s; share of the run {100 * total / root['dur']:.1f}%; "
+          f"rest of the run {(root['dur'] - total) / 1000:.2f} s")
 
 
 if __name__ == "__main__":

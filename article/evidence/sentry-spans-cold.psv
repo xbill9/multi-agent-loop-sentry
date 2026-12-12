@@ -1,0 +1,67 @@
+# Source: Sentry span query API (dataset=spans, sampling=HIGHEST_ACCURACY), project multi-agent-loop, fetched 2026-12-11 from the logged-in browser.
+# Trace 9b7105ff (Pour-over coffee basics, ask.sh against Cloud Run), sent 2026-12-11T23:20:37Z after 30 minutes with no request from this run (see cold-start-logs.txt).
+# sdk.version 3.1.0
+# env: sentry-sdk 3.1.0; google-adk 2.16.1; google-genai 3.9.0
+environment|trace|server_name|span.op|span.description|span.duration|precise.start_ts|gen_ai.request.model|gen_ai.response.model|gen_ai.usage.input_tokens|gen_ai.usage.output_tokens|gen_ai.cost.total_tokens|gen_ai.conversation.id|gen_ai.tool.call.arguments|release
+# Trace 9b7105ff (Pour-over coffee basics) is the first request after 30 minutes with no traffic, fetched 2026-12-11 23:3x UTC.
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-course-creator|http.server|POST /api/chat_stream|79536.139011|1797031238.167147|-|-|-|-|-|-|-|adk-none_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator-wgcq55zbfq-uc.a.run.app|http.client|GET https://sentry-orchestrator-wgcq55zbfq-uc.a.run.app/list-apps|11571.983814|1797031238.178888|-|-|-|-|-|-|-|adk-none_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.*.*.*|http.client|GET http://169.254.169.254/|2.074003|1797031238.180112|-|-|-|-|-|-|-|adk-none_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/?|1.318932|1797031238.183975|-|-|-|-|-|-|-|adk-none_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/i|21.811008|1797031238.18664|-|-|-|-|-|-|-|adk-none_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|http.server|GET /list-apps|60.522079|1797031249.670656|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator-wgcq55zbfq-uc.a.run.app|http.client|POST https://sentry-orchestrator-wgcq55zbfq-uc.a.run.app/apps/app/users/test_user/sessions|29.104948|1797031249.751297|-|-|-|-|-|-|-|adk-none_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|http.server|POST /apps/{app_name}/users/{user_id}/sessions|5.199909|1797031249.770934|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator-wgcq55zbfq-uc.a.run.app|http.client|POST https://sentry-orchestrator-wgcq55zbfq-uc.a.run.app/run_sse|2852.458|1797031249.781414|-|-|-|-|-|-|-|adk-none_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|http.server|POST /run_sse|67908.063173|1797031249.792209|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.*.*.*|http.client|GET http://169.254.169.254/|2.592802|1797031249.800589|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/project/project-id|4.267931|1797031249.804518|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|gen_ai.invoke_agent|invoke_agent course_creation_pipeline|66190.749168|1797031251.506626|-|-|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|gen_ai.invoke_agent|invoke_agent research_loop|38095.84403|1797031251.506977|-|-|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|gen_ai.invoke_agent|invoke_agent researcher|15272.874117|1797031251.507191|-|-|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-researcher-wgcq55zbfq-uc.a.run.app|http.client|GET https://sentry-researcher-wgcq55zbfq-uc.a.run.app/a2a/agent/.well-known/agent-card.jso|134.524107|1797031251.507993|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.*.*.*|http.client|GET http://169.254.169.254/|1.786947|1797031251.509367|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/?|1.678944|1797031251.512353|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/i|18.326998|1797031251.51641|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-researcher|http.server|GET /a2a/agent/.well-known/agent-card.json|59.647799|1797031251.577999|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-researcher-wgcq55zbfq-uc.a.run.app|http.client|POST https://sentry-researcher-wgcq55zbfq-uc.a.run.app/a2a/agent|898.780107|1797031251.708288|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-researcher|http.server|POST /a2a/agent|15042.70196|1797031251.71914|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-researcher|gen_ai.invoke_agent|invoke_agent researcher|14996.458054|1797031251.753969|gemini-3-flash-preview|gemini-3-flash-preview|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-researcher|gen_ai.chat|chat gemini-3-flash-preview|14325.109005|1797031252.420108|gemini-3-flash-preview|gemini-3-flash-preview|105|1659|0.0050295|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.*.*.*|http.client|GET http://169.254.169.254/|3.411055|1797031252.603966|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/project/project-id|1.819134|1797031252.608497|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/?|2.584934|1797031252.612788|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET [Filtered]|17.114878|1797031252.617315|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|aiplatform.googleapis.com|http.client|POST https://aiplatform.googleapis.com/v1beta1/projects/aisprint-491218/locations/global/p|14044.444084|1797031252.635792|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-researcher|gen_ai.execute_tool|execute_tool google_search|0.03314|1797031266.746327|-|-|-|-|-|9b7105ffb12e45039005f4f87488c36d|{"queries": ["pour over coffee basics equipment ratios process", "best grind size for pour over coffee", "ideal water temperature for pour over coffee", "pour over coffee bloom phase explanation"]}|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|gen_ai.invoke_agent|invoke_agent judge|22817.113161|1797031266.781525|-|-|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-judge-wgcq55zbfq-uc.a.run.app|http.client|GET https://sentry-judge-wgcq55zbfq-uc.a.run.app/a2a/agent/.well-known/agent-card.json|12468.326092|1797031266.782003|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.*.*.*|http.client|GET http://169.254.169.254/|1.822948|1797031266.783104|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/?|1.801014|1797031266.786201|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/i|23.215055|1797031266.790732|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-judge|http.server|GET /a2a/agent/.well-known/agent-card.json|39.626122|1797031279.18812|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-judge-wgcq55zbfq-uc.a.run.app|http.client|POST https://sentry-judge-wgcq55zbfq-uc.a.run.app/a2a/agent|474.758863|1797031279.254132|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-judge|http.server|POST /a2a/agent|10313.912868|1797031279.27462|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-judge|gen_ai.invoke_agent|invoke_agent judge|10281.795979|1797031279.295413|gemini-3-flash-preview|gemini-3-flash-preview|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-judge|gen_ai.chat|chat gemini-3-flash-preview|9964.80608|1797031279.608891|gemini-3-flash-preview|gemini-3-flash-preview|1330|1082|0.003911|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.*.*.*|http.client|GET http://169.254.169.254/|3.159046|1797031279.722645|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/project/project-id|1.468897|1797031279.727044|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/?|1.815081|1797031279.730433|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET [Filtered]|19.338131|1797031279.734237|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|aiplatform.googleapis.com|http.client|POST https://aiplatform.googleapis.com/v1beta1/projects/aisprint-491218/locations/global/p|9789.959192|1797031279.75502|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|gen_ai.invoke_agent|invoke_agent escalation_checker|0.85783|1797031289.601504|-|-|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-orchestrator|gen_ai.invoke_agent|invoke_agent content_builder|28093.800068|1797031289.603219|-|-|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-content-builder-wgcq55zbfq-uc.a.run.app|http.client|GET https://sentry-content-builder-wgcq55zbfq-uc.a.run.app/a2a/agent/.well-known/agent-car|15398.276806|1797031289.60382|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.*.*.*|http.client|GET http://169.254.169.254/|3.185987|1797031289.606329|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/?|2.228975|1797031289.610879|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/i|21.286964|1797031289.61555|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-content-builder|http.server|GET /a2a/agent/.well-known/agent-card.json|52.386999|1797031304.926117|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-content-builder-wgcq55zbfq-uc.a.run.app|http.client|POST https://sentry-content-builder-wgcq55zbfq-uc.a.run.app/a2a/agent|640.309095|1797031305.004925|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-content-builder|http.server|POST /a2a/agent|12662.723064|1797031305.02629|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-content-builder|gen_ai.invoke_agent|invoke_agent content_builder|12610.304117|1797031305.061837|gemini-3-flash-preview|gemini-3-flash-preview|-|-|-|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|sentry-content-builder|gen_ai.chat|chat gemini-3-flash-preview|12178.476095|1797031305.487913|gemini-3-flash-preview|gemini-3-flash-preview|1389|1664|0.0056865|9b7105ffb12e45039005f4f87488c36d|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.*.*.*|http.client|GET http://169.254.169.254/|3.83687|1797031305.640798|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/project/project-id|2.043009|1797031305.64625|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/?|1.943111|1797031305.650352|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|*.google.internal|http.client|GET [Filtered]|27.339935|1797031305.654499|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0
+cloudrun|9b7105ffb12e45039005f4f87488c36d|aiplatform.googleapis.com|http.client|POST https://aiplatform.googleapis.com/v1beta1/projects/aisprint-491218/locations/global/p|11947.06583|1797031305.683175|-|-|-|-|-|-|-|adk-2.16.1_genai-3.9.0

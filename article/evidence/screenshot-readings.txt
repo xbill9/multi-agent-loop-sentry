@@ -9,3 +9,10 @@ local-before-conversations.jpg: four conversations for one Curling request (ids 
 cloudrun-conversations.jpg: six conversations, one per course, each listing google_search.
 cloudrun-conversation-beekeeping.jpg: LLM Calls 5, Tokens 18K, Cost $0.0342, Traces 1; research_loop sub-agents researcher, judge, escalation_checker, researcher, judge, escalation_checker.
 Runs with the trace id as conversation id: 8 of 9 traces (all but 76485f84), per evidence/analysis.txt CONVERSATION IDS.
+
+docs/img/cloudrun-cold-orchestrator-wait.jpg (Sentry trace view, trace 9b7105ff, environment cloudrun, release adk-none_genai-3.9.0, client IP hidden in the page before capture):
+  http.client GET https://sentry-orchestrator-.../list-apps   11.57 s
+  http.server GET /list-apps                                  60.52 ms
+docs/img/cloudrun-cold-content-builder-wait.jpg (same trace, scrolled to the content builder):
+  http.client GET https://sentry-content-builder-...           15.40 s
+  http.server GET /a2a/agent/.well-known/agent-card.json      52.39 ms
