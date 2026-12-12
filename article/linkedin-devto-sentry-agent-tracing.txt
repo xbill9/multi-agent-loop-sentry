@@ -1,0 +1,15 @@
+Tracing a Four-Agent ADK Course Creator Across Cloud Run With Sentry
+
+A Google ADK researcher, judge, content builder and orchestrator talk over A2A on Cloud Run. Sentry Agent Tracing shows every model call, token and dollar in one trace, and the traces showed what to fix.
+
+What is in it:
+
+- 🟢 One Sentry trace per course across five services, with every Gemini call's model, tokens and cost, and the package versions in release
+- 🟢 A course costs $0.014385 to $0.034211 and takes 32.4 to 40.6 seconds for one judge round
+- 🟢 Local A2A hops lost 12,680 to 12,817 ms each to an ID-token lookup; skipping it on localhost cut that to 275 ms or less
+- 🟢 One conversation per course, using the trace id, where ADK sessions gave four
+
+dev.to: https://dev.to/xbill/tracing-a-four-agent-adk-course-creator-across-cloud-run-with-sentry-k3j
+The challenge: https://dev.to/challenges/sentry-2026-12-02
+Live demo: https://sentry-course-creator-wgcq55zbfq-uc.a.run.app
+GitHub: https://github.com/xbill9/multi-agent-loop-sentry
