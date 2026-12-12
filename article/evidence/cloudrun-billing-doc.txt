@@ -1,0 +1,7 @@
+# Source: Google Developer Knowledge answer_query, 2026-12-11, citing docs.cloud.google.com/run/docs/configuring/billing-settings
+# env: none (documentation lookup)
+Request-based billing (default, CPU throttling): CPU is not allocated outside request processing; background
+threads are suspended once the response is sent and resume when a later request reaches the same instance.
+--no-cpu-throttling: instance-based billing; CPU allocated for the instance's whole lifecycle; billed for the
+whole lifetime of the instance, idle or not; suited to background work and monitoring agents.
+Not measured in this project: span loss with throttling on.

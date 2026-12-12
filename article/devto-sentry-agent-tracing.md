@@ -137,7 +137,7 @@ if sentry_tracing.init(os.environ.get("K_SERVICE") or os.path.basename(agents_di
 --no-cpu-throttling \
 ```
 
-`--no-cpu-throttling` keeps CPU allocated while an instance is up, so the SDK's background thread can send a request's last spans after the response has gone out.
+`--no-cpu-throttling` switches the service to instance-based billing. Under Cloud Run's default, request-based billing, the CPU is cut back once the response is sent, and background threads stay suspended until the next request reaches that instance; with the flag the CPU stays allocated for the instance's whole life, and the instance is billed for it ([Cloud Run billing settings](https://docs.cloud.google.com/run/docs/configuring/billing-settings)). The Sentry SDK sends spans from a background thread, so the flag lets a request's last spans go out after the response. How many spans this app loses without it is untested here.
 
 #### Where Each Signal Shows Up
 
@@ -370,3 +370,4 @@ The strategy for tracing a multi-agent ADK system on Cloud Run with Sentry was v
 - Sentry agent tracing key terms: https://docs.sentry.io/concepts/key-terms/agent-tracing/
 - Sentry Python SDK: https://github.com/getsentry/sentry-python
 - Agent Development Kit: https://github.com/google/adk-python
+- Cloud Run billing settings and CPU allocation: https://docs.cloud.google.com/run/docs/configuring/billing-settings
